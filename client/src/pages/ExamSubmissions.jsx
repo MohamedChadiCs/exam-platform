@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, CheckCircle, XCircle, AlertTriangle, Send, Eye, ShieldAlert, FileSpreadsheet, FileDown, Paperclip, Music, Video } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, resolveMediaUrl } from '../lib/api';
 import { exportGradesToExcel, exportGradesToPdf, sanitizeFilename } from '../lib/exportUtils';
 import ExportModal from '../components/ExportModal';
 import Alert from '../components/Alert';
@@ -260,19 +260,36 @@ export default function ExamSubmissions() {
                       <div className="mt-1 font-medium text-ink">{q.body_md}</div>
                       {q.attachments && q.attachments.length > 0 && (
                         <div className="mt-2 flex flex-wrap gap-2">
-                          {q.attachments.map((att, aIdx) => (
-                            <div key={att.id || aIdx} className="rounded border border-slate-200 bg-slate-50 p-1.5 text-xs">
-                              {att.mime_type?.startsWith('image/') || att.mimeType?.startsWith('image/') ? (
-                                <img src={att.url} alt={att.filename} className="max-h-28 rounded object-contain" />
-                              ) : att.mime_type?.startsWith('audio/') || att.mimeType?.startsWith('audio/') ? (
-                                <div className="flex items-center gap-1.5"><Music size={13} className="text-amber-600" /><span>{att.filename}</span></div>
-                              ) : att.mime_type?.startsWith('video/') || att.mimeType?.startsWith('video/') ? (
-                                <div className="flex items-center gap-1.5"><Video size={13} className="text-blue-600" /><span>{att.filename}</span></div>
-                              ) : (
-                                <div className="flex items-center gap-1.5"><Paperclip size={13} /><span>{att.filename}</span></div>
-                              )}
-                            </div>
-                          ))}
+                          {q.attachments.map((att, aIdx) => {
+                            const mediaSrc = resolveMediaUrl(att);
+                            const mime = att.mime_type || att.mimeType || '';
+                            const isImage = !mime || mime.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(att.filename || '');
+                            const isAudio = mime.startsWith('audio/') || /\.(mp3|wav|ogg|m4a)$/i.test(att.filename || '');
+                            const isVideo = mime.startsWith('video/') || /\.(mp4|webm|ogv|mov)$/i.test(att.filename || '');
+
+                            return (
+                              <div key={att.id || aIdx} className="rounded border border-slate-200 bg-slate-50 p-1.5 text-xs">
+                                {isImage ? (
+                                  <img
+                                    src={mediaSrc}
+                                    alt={att.caption || att.filename}
+                                    onError={(e) => {
+                                      if (att.dataBase64 && e.target.src !== att.dataBase64) {
+                                        e.target.src = `data:${mime || 'image/jpeg'};base64,${att.dataBase64}`;
+                                      }
+                                    }}
+                                    className="max-h-32 rounded object-contain"
+                                  />
+                                ) : isAudio ? (
+                                  <div className="flex items-center gap-1.5"><Music size={13} className="text-amber-600" /><span>{att.caption || att.filename}</span></div>
+                                ) : isVideo ? (
+                                  <div className="flex items-center gap-1.5"><Video size={13} className="text-blue-600" /><span>{att.caption || att.filename}</span></div>
+                                ) : (
+                                  <div className="flex items-center gap-1.5"><Paperclip size={13} /><span>{att.filename}</span></div>
+                                )}
+                              </div>
+                            );
+                          })}
                         </div>
                       )}
                     </div>

@@ -6,7 +6,7 @@ import {
   CheckCircle2, Clock, Award, BookOpen, Library, HelpCircle, FileText, Tag, FolderPlus, FileDown,
   Paperclip, Image, Music, Video, Upload, AlignLeft, AlignCenter, AlignRight, GripVertical, Maximize2, Minimize2
 } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, resolveMediaUrl } from '../lib/api';
 import { exportExamPaperToPdf, sanitizeFilename } from '../lib/exportUtils';
 import ExportModal from '../components/ExportModal';
 import Alert from '../components/Alert';
@@ -263,6 +263,10 @@ export default function ExamPaperEditor() {
               mime_type: uploadRes.mime_type,
               size_bytes: uploadRes.size_bytes,
               url: uploadRes.url,
+              dataBase64,
+              displayWidth: '100%',
+              displayAlign: 'center',
+              caption: '',
             }
           : {
               id: 'temp-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7),
@@ -271,6 +275,9 @@ export default function ExamPaperEditor() {
               size_bytes: file.size,
               dataBase64,
               url: URL.createObjectURL(file),
+              displayWidth: '100%',
+              displayAlign: 'center',
+              caption: '',
             };
 
         const currentAtts = questions[qIdx].attachments || [];
@@ -806,40 +813,17 @@ export default function ExamPaperEditor() {
                 />
               </div>
 
-              {/* Inline Media Attachments (Images, Audio, Video) */}
-              <div className="mt-2 rounded-md border border-dashed border-slate-200 bg-slate-50/70 p-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-                    <Paperclip size={13} className="text-slate-400" />
-                    <span>Media Attachments</span>
-                    <span className="text-[10px] text-slate-400 font-normal">(Images, Audio, Video)</span>
-                    {q.attachments?.length > 0 && (
-                      <span className="rounded-full bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">
-                        {q.attachments.length}
-                      </span>
-                    )}
-                  </div>
-                  <label className="flex cursor-pointer items-center gap-1 rounded bg-white px-2 py-1 text-[11px] font-medium text-mark border border-slate-200 shadow-2xs hover:bg-slate-50">
-                    <Upload size={12} />
-                    <span>+ Attach File</span>
-                    <input
-                      type="file"
-                      accept="image/*,audio/*,video/*"
-                      multiple
-                      className="hidden"
-                      onChange={(e) => handleFileUpload(idx, e.target.files)}
-                    />
-                  </label>
-                </div>
-
+              {/* Word-style Insert Picture & Media Section */}
+              <div className="mt-2.5 space-y-2.5">
+                {/* Embedded Figures / Media in Document */}
                 {q.attachments && q.attachments.length > 0 && (
-                  <div className="mt-3 space-y-3">
+                  <div className="space-y-3">
                     {q.attachments.map((att, aIdx) => {
                       const mime = att.mime_type || att.mimeType || '';
-                      const isImage = mime.startsWith('image/');
-                      const isAudio = mime.startsWith('audio/');
-                      const isVideo = mime.startsWith('video/');
-                      const mediaSrc = att.url || (att.dataBase64 ? `data:${mime};base64,${att.dataBase64}` : '');
+                      const isImage = !mime || mime.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(att.filename || '');
+                      const isAudio = mime.startsWith('audio/') || /\.(mp3|wav|ogg|m4a)$/i.test(att.filename || '');
+                      const isVideo = mime.startsWith('video/') || /\.(mp4|webm|ogv|mov)$/i.test(att.filename || '');
+                      const mediaSrc = resolveMediaUrl(att);
                       const displayWidth = att.displayWidth || '100%';
                       const displayAlign = att.displayAlign || 'center';
                       const alignClass = displayAlign === 'left' ? 'items-start' : displayAlign === 'right' ? 'items-end' : 'items-center';
@@ -847,119 +831,161 @@ export default function ExamPaperEditor() {
                       return (
                         <div
                           key={att.id || aIdx}
-                          className="rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden"
+                          className="group relative rounded-lg border-2 border-slate-200/90 bg-white shadow-xs transition-all hover:border-mark/40"
                         >
-                          {/* Attachment toolbar */}
-                          <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-2.5 py-1.5">
+                          {/* Word-style Floating Picture Formatting Ribbon */}
+                          <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-100 bg-slate-50/90 px-3 py-1.5 text-xs">
                             <div className="flex items-center gap-2 min-w-0">
-                              {isImage ? <Image size={13} className="text-emerald-600 shrink-0" /> :
-                               isAudio ? <Music size={13} className="text-amber-600 shrink-0" /> :
-                               isVideo ? <Video size={13} className="text-blue-600 shrink-0" /> :
-                               <Paperclip size={13} className="text-slate-500 shrink-0" />}
-                              <span className="truncate text-[11px] font-medium text-slate-700" title={att.filename}>
-                                {att.filename}
+                              <span className="flex items-center gap-1 rounded bg-white px-2 py-0.5 font-semibold text-slate-700 shadow-2xs border border-slate-200 text-[11px]">
+                                {isImage ? <Image size={13} className="text-emerald-600 shrink-0" /> :
+                                 isAudio ? <Music size={13} className="text-amber-600 shrink-0" /> :
+                                 isVideo ? <Video size={13} className="text-blue-600 shrink-0" /> :
+                                 <Paperclip size={13} className="text-slate-500 shrink-0" />}
+                                <span>{isImage ? `Figure ${aIdx + 1}` : isAudio ? 'Audio' : isVideo ? 'Video' : 'File'}</span>
                               </span>
-                              <span className="text-[10px] text-slate-400 shrink-0">
-                                {att.size_bytes ? `${Math.round(att.size_bytes / 1024)} KB` : ''}
+                              <span className="truncate text-[11px] text-slate-500 max-w-[140px] sm:max-w-[200px]" title={att.filename}>
+                                {att.filename}
                               </span>
                             </div>
 
-                            <div className="flex items-center gap-1 shrink-0">
-                              {/* Size control for images and videos */}
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {/* Width Selector Pills (like Word Picture Format) */}
                               {(isImage || isVideo) && (
-                                <select
-                                  value={displayWidth}
-                                  onChange={(e) => updateAttachment(idx, aIdx, { displayWidth: e.target.value })}
-                                  className="rounded border border-slate-200 bg-white px-1 py-0.5 text-[10px] text-slate-600 hover:border-slate-300 focus:outline-none focus:border-mark cursor-pointer"
-                                  title="Display width"
-                                >
-                                  <option value="25%">25%</option>
-                                  <option value="33%">33%</option>
-                                  <option value="50%">50%</option>
-                                  <option value="75%">75%</option>
-                                  <option value="100%">100%</option>
-                                </select>
-                              )}
-
-                              {/* Alignment controls */}
-                              {(isImage || isVideo) && (
-                                <div className="flex items-center rounded border border-slate-200 bg-white overflow-hidden">
-                                  <button
-                                    type="button"
-                                    onClick={() => updateAttachment(idx, aIdx, { displayAlign: 'left' })}
-                                    className={`p-0.5 ${displayAlign === 'left' ? 'bg-mark/10 text-mark' : 'text-slate-400 hover:text-slate-600'}`}
-                                    title="Align left"
-                                  ><AlignLeft size={11} /></button>
-                                  <button
-                                    type="button"
-                                    onClick={() => updateAttachment(idx, aIdx, { displayAlign: 'center' })}
-                                    className={`p-0.5 border-x border-slate-200 ${displayAlign === 'center' ? 'bg-mark/10 text-mark' : 'text-slate-400 hover:text-slate-600'}`}
-                                    title="Align center"
-                                  ><AlignCenter size={11} /></button>
-                                  <button
-                                    type="button"
-                                    onClick={() => updateAttachment(idx, aIdx, { displayAlign: 'right' })}
-                                    className={`p-0.5 ${displayAlign === 'right' ? 'bg-mark/10 text-mark' : 'text-slate-400 hover:text-slate-600'}`}
-                                    title="Align right"
-                                  ><AlignRight size={11} /></button>
+                                <div className="flex items-center rounded border border-slate-200 bg-white p-0.5 text-[10px]">
+                                  {['25%', '50%', '75%', '100%'].map((w) => (
+                                    <button
+                                      key={w}
+                                      type="button"
+                                      onClick={() => updateAttachment(idx, aIdx, { displayWidth: w })}
+                                      className={`rounded px-1.5 py-0.5 font-medium transition-colors ${
+                                        displayWidth === w
+                                          ? 'bg-mark text-white shadow-2xs font-bold'
+                                          : 'text-slate-600 hover:bg-slate-100'
+                                      }`}
+                                      title={`Set size to ${w}`}
+                                    >
+                                      {w}
+                                    </button>
+                                  ))}
                                 </div>
                               )}
 
-                              {/* Move up / down */}
-                              <button
-                                type="button"
-                                onClick={() => moveAttachment(idx, aIdx, -1)}
-                                disabled={aIdx === 0}
-                                className="p-0.5 text-slate-400 hover:text-slate-600 disabled:opacity-30 disabled:cursor-not-allowed"
-                                title="Move up"
-                              ><ArrowUp size={12} /></button>
-                              <button
-                                type="button"
-                                onClick={() => moveAttachment(idx, aIdx, 1)}
-                                disabled={aIdx === q.attachments.length - 1}
-                                className="p-0.5 text-slate-400 hover:text-slate-600 disabled:opacity-30 disabled:cursor-not-allowed"
-                                title="Move down"
-                              ><ArrowDown size={12} /></button>
+                              {/* Alignment Buttons */}
+                              {(isImage || isVideo) && (
+                                <div className="flex items-center rounded border border-slate-200 bg-white p-0.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => updateAttachment(idx, aIdx, { displayAlign: 'left' })}
+                                    className={`rounded p-1 transition-colors ${displayAlign === 'left' ? 'bg-mark text-white' : 'text-slate-500 hover:bg-slate-100'}`}
+                                    title="Align Left"
+                                  ><AlignLeft size={12} /></button>
+                                  <button
+                                    type="button"
+                                    onClick={() => updateAttachment(idx, aIdx, { displayAlign: 'center' })}
+                                    className={`rounded p-1 transition-colors ${displayAlign === 'center' ? 'bg-mark text-white' : 'text-slate-500 hover:bg-slate-100'}`}
+                                    title="Align Center"
+                                  ><AlignCenter size={12} /></button>
+                                  <button
+                                    type="button"
+                                    onClick={() => updateAttachment(idx, aIdx, { displayAlign: 'right' })}
+                                    className={`rounded p-1 transition-colors ${displayAlign === 'right' ? 'bg-mark text-white' : 'text-slate-500 hover:bg-slate-100'}`}
+                                    title="Align Right"
+                                  ><AlignRight size={12} /></button>
+                                </div>
+                              )}
 
-                              {/* Remove */}
-                              <button
-                                type="button"
-                                onClick={() => removeAttachment(idx, aIdx)}
-                                className="p-0.5 text-slate-300 hover:text-red-500"
-                                title="Remove attachment"
-                              ><Trash2 size={12} /></button>
+                              {/* Move & Remove Controls */}
+                              <div className="flex items-center gap-0.5 border-s border-slate-200 ps-1">
+                                <button
+                                  type="button"
+                                  onClick={() => moveAttachment(idx, aIdx, -1)}
+                                  disabled={aIdx === 0}
+                                  className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 disabled:hover:bg-transparent"
+                                  title="Move Up"
+                                ><ArrowUp size={12} /></button>
+                                <button
+                                  type="button"
+                                  onClick={() => moveAttachment(idx, aIdx, 1)}
+                                  disabled={aIdx === q.attachments.length - 1}
+                                  className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 disabled:hover:bg-transparent"
+                                  title="Move Down"
+                                ><ArrowDown size={12} /></button>
+                                <button
+                                  type="button"
+                                  onClick={() => removeAttachment(idx, aIdx)}
+                                  className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                                  title="Remove Picture"
+                                ><Trash2 size={12} /></button>
+                              </div>
                             </div>
                           </div>
 
-                          {/* Inline media preview */}
+                          {/* Image Canvas / Media Display */}
                           <div className={`flex flex-col ${alignClass} p-3`}>
                             {isImage && (
-                              <img
-                                src={mediaSrc}
-                                alt={att.filename}
+                              <div
                                 style={{ width: displayWidth, maxWidth: '100%' }}
-                                className="rounded border border-slate-100 object-contain"
-                              />
-                            )}
-                            {isAudio && (
-                              <div className="w-full max-w-md">
-                                <audio controls src={mediaSrc} className="w-full" />
+                                className="flex flex-col items-center"
+                              >
+                                <img
+                                  src={mediaSrc}
+                                  alt={att.caption || att.filename}
+                                  onError={(e) => {
+                                    // Fallback to base64 if remote URL failed
+                                    if (att.dataBase64 && e.target.src !== att.dataBase64) {
+                                      e.target.src = `data:${mime || 'image/jpeg'};base64,${att.dataBase64}`;
+                                    }
+                                  }}
+                                  className="max-h-[360px] w-full rounded border border-slate-200 bg-slate-50 object-contain shadow-xs"
+                                />
+                                {/* Word-style Figure Caption Input */}
+                                <div className="mt-2 w-full">
+                                  <input
+                                    type="text"
+                                    value={att.caption || ''}
+                                    onChange={(e) => updateAttachment(idx, aIdx, { caption: e.target.value })}
+                                    placeholder="Add figure caption (e.g. Figure 1: Data Structure Diagram)..."
+                                    className="w-full rounded border border-dashed border-slate-200 bg-slate-50/50 px-2 py-1 text-center text-xs italic text-slate-700 placeholder-slate-400 hover:border-slate-300 focus:border-mark focus:bg-white focus:not-italic focus:outline-none"
+                                  />
+                                </div>
                               </div>
                             )}
-                            {isVideo && (
-                              <video
-                                controls
-                                src={mediaSrc}
-                                style={{ width: displayWidth, maxWidth: '100%' }}
-                                className="rounded bg-black"
-                              />
+
+                            {isAudio && (
+                              <div className="w-full max-w-md space-y-1.5">
+                                <audio controls src={mediaSrc} className="w-full" />
+                                <input
+                                  type="text"
+                                  value={att.caption || ''}
+                                  onChange={(e) => updateAttachment(idx, aIdx, { caption: e.target.value })}
+                                  placeholder="Audio label / description..."
+                                  className="w-full rounded border border-dashed border-slate-200 bg-slate-50/50 px-2 py-1 text-center text-xs italic text-slate-700 placeholder-slate-400 focus:border-mark focus:bg-white focus:outline-none"
+                                />
+                              </div>
                             )}
+
+                            {isVideo && (
+                              <div
+                                style={{ width: displayWidth, maxWidth: '100%' }}
+                                className="space-y-1.5"
+                              >
+                                <video controls src={mediaSrc} className="max-h-[300px] w-full rounded bg-black" />
+                                <input
+                                  type="text"
+                                  value={att.caption || ''}
+                                  onChange={(e) => updateAttachment(idx, aIdx, { caption: e.target.value })}
+                                  placeholder="Video label / caption..."
+                                  className="w-full rounded border border-dashed border-slate-200 bg-slate-50/50 px-2 py-1 text-center text-xs italic text-slate-700 placeholder-slate-400 focus:border-mark focus:bg-white focus:outline-none"
+                                />
+                              </div>
+                            )}
+
                             {!isImage && !isAudio && !isVideo && (
                               <a
                                 href={mediaSrc}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="flex items-center gap-2 text-xs font-medium text-mark hover:underline"
+                                className="flex items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-mark hover:bg-slate-100"
                               >
                                 <Paperclip size={14} />
                                 <span>{att.filename}</span>
@@ -971,6 +997,43 @@ export default function ExamPaperEditor() {
                     })}
                   </div>
                 )}
+
+                {/* Word-style Document Action Bar: Insert Picture / Media */}
+                <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2">
+                  <label className="flex cursor-pointer items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-xs font-medium text-emerald-800 shadow-2xs hover:bg-emerald-100 transition-colors">
+                    <Image size={13} className="text-emerald-700" />
+                    <span>Insert Picture</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      onChange={(e) => handleFileUpload(idx, e.target.files)}
+                    />
+                  </label>
+
+                  <label className="flex cursor-pointer items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50/70 px-2 py-1 text-xs font-medium text-amber-800 shadow-2xs hover:bg-amber-100 transition-colors">
+                    <Music size={13} className="text-amber-700" />
+                    <span>Add Audio</span>
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      className="hidden"
+                      onChange={(e) => handleFileUpload(idx, e.target.files)}
+                    />
+                  </label>
+
+                  <label className="flex cursor-pointer items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50/70 px-2 py-1 text-xs font-medium text-blue-800 shadow-2xs hover:bg-blue-100 transition-colors">
+                    <Video size={13} className="text-blue-700" />
+                    <span>Add Video</span>
+                    <input
+                      type="file"
+                      accept="video/*"
+                      className="hidden"
+                      onChange={(e) => handleFileUpload(idx, e.target.files)}
+                    />
+                  </label>
+                </div>
               </div>
 
               {/* Answers / Options Area */}
@@ -1852,9 +1915,9 @@ export default function ExamPaperEditor() {
         defaultFilename={`${sanitizeFilename(exam.title || 'exam')}_paper`}
         extension="pdf"
         onClose={() => setShowExportModal(false)}
-        onConfirm={({ filename }) => {
-          exportExamPaperToPdf({ ...exam, questions }, selectedCourse, { filename });
+        onConfirm={async ({ filename }) => {
           setShowExportModal(false);
+          await exportExamPaperToPdf({ ...exam, questions }, selectedCourse, { filename });
         }}
       />
     </div>

@@ -88,6 +88,8 @@ uploadsRouter.get('/:id', async (req, res) => {
     'Content-Length': att.size_bytes,
     'Content-Disposition': `inline; filename="${att.filename}"`,
     'Cache-Control': 'public, max-age=86400',
+    'Cross-Origin-Resource-Policy': 'cross-origin',
+    'Access-Control-Allow-Origin': '*',
   });
   res.send(att.data);
 });

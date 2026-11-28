@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import {
   Clock, ShieldAlert, Send, AlertTriangle,
   ArrowUp, ArrowDown, FileText, BookOpen, Award, CheckCircle2, Maximize2, Lock,
-  Music, Video, Paperclip
+  Music, Video, Paperclip, ZoomIn, X
 } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, resolveMediaUrl } from '../lib/api';
 import { useAuth } from '../lib/AuthContext';
 import Alert from '../components/Alert';
 import CodeMorph from '../components/CodeMorph';
@@ -28,6 +28,7 @@ export default function TakeExam() {
   const [error, setError] = useState('');
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [zoomImage, setZoomImage] = useState(null);
   const [securityWarnings, setSecurityWarnings] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(() => !!document.fullscreenElement);
   const [terminatedReason, setTerminatedReason] = useState(null);
@@ -459,52 +460,86 @@ export default function TakeExam() {
           {q.bodyMd}
         </div>
 
-        {/* Inline Attachments (Images, Audio, Video) */}
+        {/* Word-style Figure & Media Attachments in Exam Paper */}
         {q.attachments && q.attachments.length > 0 && (
           <div className="mt-3 space-y-3">
             {q.attachments.map((att, aIdx) => {
               const mime = att.mime_type || att.mimeType || '';
-              const isImage = mime.startsWith('image/');
-              const isAudio = mime.startsWith('audio/');
-              const isVideo = mime.startsWith('video/');
-              const mediaSrc = att.url || (att.dataBase64 ? `data:${mime};base64,${att.dataBase64}` : '');
+              const isImage = !mime || mime.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(att.filename || '');
+              const isAudio = mime.startsWith('audio/') || /\.(mp3|wav|ogg|m4a)$/i.test(att.filename || '');
+              const isVideo = mime.startsWith('video/') || /\.(mp4|webm|ogv|mov)$/i.test(att.filename || '');
+              const mediaSrc = resolveMediaUrl(att);
               const displayWidth = att.displayWidth || '100%';
               const displayAlign = att.displayAlign || 'center';
               const justifyClass = displayAlign === 'left' ? 'justify-start' : displayAlign === 'right' ? 'justify-end' : 'justify-center';
 
               return (
-                <div key={att.id || aIdx} className={`flex ${justifyClass}`}>
+                <div key={att.id || aIdx} className={`flex ${justifyClass} my-2`}>
                   {isImage && (
-                    <img
-                      src={mediaSrc}
-                      alt={att.filename}
+                    <div
                       style={{ width: displayWidth, maxWidth: '100%' }}
-                      className="rounded border border-slate-200 object-contain"
-                    />
+                      className="group/fig relative flex flex-col items-center"
+                    >
+                      <div className="relative overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition-shadow hover:shadow-md">
+                        <img
+                          src={mediaSrc}
+                          alt={att.caption || att.filename}
+                          onClick={() => setZoomImage({ src: mediaSrc, caption: att.caption || att.filename })}
+                          onError={(e) => {
+                            if (att.dataBase64 && e.target.src !== att.dataBase64) {
+                              e.target.src = `data:${mime || 'image/jpeg'};base64,${att.dataBase64}`;
+                            }
+                          }}
+                          className="max-h-[380px] w-full cursor-zoom-in rounded object-contain bg-slate-50/50"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setZoomImage({ src: mediaSrc, caption: att.caption || att.filename })}
+                          className="absolute bottom-2 right-2 flex items-center gap-1 rounded bg-black/70 px-2 py-1 text-[10px] font-medium text-white opacity-0 backdrop-blur-xs transition-opacity group-hover/fig:opacity-100"
+                          title="Click to view full size"
+                        >
+                          <ZoomIn size={12} />
+                          <span>Enlarge</span>
+                        </button>
+                      </div>
+                      {/* Word-style Figure Caption */}
+                      {(att.caption || att.filename) && (
+                        <div className="mt-1.5 text-center text-xs italic text-slate-600">
+                          Figure: {att.caption || att.filename}
+                        </div>
+                      )}
+                    </div>
                   )}
+
                   {isAudio && (
-                    <div className="w-full max-w-md">
-                      <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-700 truncate">
+                    <div className="w-full max-w-md rounded-lg border border-slate-200 bg-slate-50/80 p-3">
+                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-800 truncate">
                         <Music size={14} className="text-amber-600 shrink-0" />
-                        <span className="truncate">{att.filename}</span>
+                        <span className="truncate">{att.caption || att.filename}</span>
                       </div>
                       <audio controls src={mediaSrc} className="w-full" />
                     </div>
                   )}
+
                   {isVideo && (
-                    <video
-                      controls
-                      src={mediaSrc}
+                    <div
                       style={{ width: displayWidth, maxWidth: '100%' }}
-                      className="rounded bg-black"
-                    />
+                      className="rounded-lg border border-slate-200 bg-slate-50/80 p-2"
+                    >
+                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-800 truncate">
+                        <Video size={14} className="text-blue-600 shrink-0" />
+                        <span className="truncate">{att.caption || att.filename}</span>
+                      </div>
+                      <video controls src={mediaSrc} className="max-h-[340px] w-full rounded bg-black" />
+                    </div>
                   )}
+
                   {!isImage && !isAudio && !isVideo && (
                     <a
                       href={mediaSrc}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center gap-2 text-xs font-medium text-mark hover:underline"
+                      className="flex items-center gap-2 rounded border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-mark hover:underline shadow-xs"
                     >
                       <Paperclip size={14} />
                       <span className="truncate">{att.filename}</span>
@@ -1130,6 +1165,38 @@ export default function TakeExam() {
                 {submitting ? t('common.loading') : 'Yes, Submit Examination'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Lightbox / Fullscreen Image Zoom Modal */}
+      {zoomImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
+          onClick={() => setZoomImage(null)}
+        >
+          <div
+            className="relative max-h-[92vh] max-w-[94vw] flex flex-col items-center bg-slate-900/95 rounded-xl p-3 shadow-2xl border border-white/10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setZoomImage(null)}
+              className="absolute -top-3 -right-3 flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 text-white shadow-lg hover:bg-slate-700 transition-colors border border-white/20"
+              title="Close"
+            >
+              <X size={16} />
+            </button>
+            <img
+              src={zoomImage.src}
+              alt={zoomImage.caption}
+              className="max-h-[82vh] max-w-full rounded-lg object-contain"
+            />
+            {zoomImage.caption && (
+              <div className="mt-2 text-center text-xs font-medium text-slate-300">
+                {zoomImage.caption}
+              </div>
+            )}
           </div>
         </div>
       )}

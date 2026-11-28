@@ -49,3 +49,40 @@ export const api = {
   delete: (p) => request('DELETE', p),
   uploadUrl: (attachmentId) => `${API_BASE}/uploads/${attachmentId}`,
 };
+
+export function resolveMediaUrl(att) {
+  if (!att) return '';
+  if (typeof att === 'string') {
+    if (att.startsWith('data:') || att.startsWith('blob:') || att.startsWith('http://') || att.startsWith('https://')) {
+      return att;
+    }
+    const apiUrl = import.meta.env.VITE_API_URL;
+    if (apiUrl) {
+      const origin = apiUrl.replace(/\/api\/v1\/?$/, '').replace(/\/$/, '');
+      const path = att.startsWith('/') ? att : `/${att}`;
+      return `${origin}${path}`;
+    }
+    return att;
+  }
+
+  const mime = att.mime_type || att.mimeType || 'image/png';
+  if (att.dataBase64) {
+    return att.dataBase64.startsWith('data:')
+      ? att.dataBase64
+      : `data:${mime};base64,${att.dataBase64}`;
+  }
+
+  const rawUrl = att.url || (att.id ? `/api/v1/uploads/${att.id}` : '');
+  if (!rawUrl) return '';
+  if (rawUrl.startsWith('data:') || rawUrl.startsWith('blob:') || rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
+    return rawUrl;
+  }
+
+  const apiUrl = import.meta.env.VITE_API_URL;
+  if (apiUrl) {
+    const origin = apiUrl.replace(/\/api\/v1\/?$/, '').replace(/\/$/, '');
+    const path = rawUrl.startsWith('/') ? rawUrl : `/${rawUrl}`;
+    return `${origin}${path}`;
+  }
+  return rawUrl;
+}

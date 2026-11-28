@@ -235,9 +235,20 @@ examsRouter.get('/:id', async (req, res) => {
 
   enrichedQuestions.forEach((q) => {
     const dbAtts = attachments.filter((a) => a.question_version_id === q.question_version_id);
+    const configAtts = Array.isArray(q.config?.attachments) ? q.config.attachments : [];
     q.attachments = dbAtts.length > 0
-      ? dbAtts.map((a) => ({ ...a, url: `/api/v1/uploads/${a.id}` }))
-      : (q.config?.attachments || []);
+      ? dbAtts.map((a) => {
+          const cfg = configAtts.find((c) => c.id === a.id || c.filename === a.filename) || {};
+          return {
+            ...a,
+            url: `/api/v1/uploads/${a.id}`,
+            displayWidth: cfg.displayWidth || '100%',
+            displayAlign: cfg.displayAlign || 'center',
+            caption: cfg.caption || '',
+            ...(cfg.dataBase64 ? { dataBase64: cfg.dataBase64 } : {}),
+          };
+        })
+      : configAtts;
   });
 
   // Fetch access codes
@@ -540,9 +551,20 @@ examsRouter.get('/:id/submissions/:sessionId', async (req, res) => {
 
   enrichedQuestions.forEach((q) => {
     const dbAtts = attachments.filter((a) => a.question_version_id === q.question_version_id);
+    const configAtts = Array.isArray(q.config?.attachments) ? q.config.attachments : [];
     q.attachments = dbAtts.length > 0
-      ? dbAtts.map((a) => ({ ...a, url: `/api/v1/uploads/${a.id}` }))
-      : (q.config?.attachments || []);
+      ? dbAtts.map((a) => {
+          const cfg = configAtts.find((c) => c.id === a.id || c.filename === a.filename) || {};
+          return {
+            ...a,
+            url: `/api/v1/uploads/${a.id}`,
+            displayWidth: cfg.displayWidth || '100%',
+            displayAlign: cfg.displayAlign || 'center',
+            caption: cfg.caption || '',
+            ...(cfg.dataBase64 ? { dataBase64: cfg.dataBase64 } : {}),
+          };
+        })
+      : configAtts;
   });
 
   res.json({

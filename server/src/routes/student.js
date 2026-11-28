@@ -429,6 +429,21 @@ studentRouter.get('/sessions/:id', requireApprovedStudent, async (req, res) => {
       qOptions.sort((a, b) => a.position - b.position);
     }
     const qAtts = attachments.filter((a) => a.question_version_id === q.question_version_id);
+    const configAtts = Array.isArray(q.config?.attachments) ? q.config.attachments : [];
+    const mergedAtts = qAtts.length > 0
+      ? qAtts.map((a) => {
+          const cfg = configAtts.find((c) => c.id === a.id || c.filename === a.filename) || {};
+          return {
+            ...a,
+            url: `/api/v1/uploads/${a.id}`,
+            displayWidth: cfg.displayWidth || '100%',
+            displayAlign: cfg.displayAlign || 'center',
+            caption: cfg.caption || '',
+            ...(cfg.dataBase64 ? { dataBase64: cfg.dataBase64 } : {}),
+          };
+        })
+      : configAtts;
+
     return {
       position: q.position,
       questionVersionId: q.question_version_id,
@@ -437,7 +452,7 @@ studentRouter.get('/sessions/:id', requireApprovedStudent, async (req, res) => {
       bodyMd: q.body_md,
       points: q.points,
       options: qOptions,
-      attachments: qAtts.length > 0 ? qAtts.map((a) => ({ ...a, url: `/api/v1/uploads/${a.id}` })) : (q.config?.attachments || []),
+      attachments: mergedAtts,
       config: sanitizeConfigForStudent(q.type_code, q.config),
       savedAnswer: answersMap.get(q.question_version_id) ?? null,
     };

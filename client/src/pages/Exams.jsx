@@ -798,9 +798,9 @@ export default function Exams() {
         defaultFilename={`${sanitizeFilename(exportExamData?.fullExam?.title || 'exam')}_paper`}
         extension="pdf"
         onClose={() => setExportExamData(null)}
-        onConfirm={({ filename }) => {
+        onConfirm={async ({ filename }) => {
           if (exportExamData) {
-            exportExamPaperToPdf(exportExamData.fullExam, exportExamData.course, { filename });
+            await exportExamPaperToPdf(exportExamData.fullExam, exportExamData.course, { filename });
           }
           setExportExamData(null);
         }}

@@ -1,6 +1,61 @@
 import * as XLSX from 'xlsx';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { resolveMediaUrl } from './api';
+
+async function loadImgDataForPdf(att) {
+  try {
+    const mime = att.mime_type || att.mimeType || 'image/jpeg';
+    if (att.dataBase64) {
+      const dataUrl = att.dataBase64.startsWith('data:')
+        ? att.dataBase64
+        : `data:${mime};base64,${att.dataBase64}`;
+      const dimensions = await new Promise((resolve) => {
+        if (typeof window === 'undefined') return resolve({ width: 400, height: 300 });
+        const img = new window.Image();
+        img.onload = () => resolve({ width: img.naturalWidth || 400, height: img.naturalHeight || 300 });
+        img.onerror = () => resolve({ width: 400, height: 300 });
+        img.src = dataUrl;
+      });
+      return { dataUrl, format: mime.includes('png') ? 'PNG' : 'JPEG', ...dimensions };
+    }
+
+    const src = resolveMediaUrl(att);
+    if (!src) return null;
+    if (typeof window === 'undefined') return null;
+
+    const dataUrl = await new Promise((resolve, reject) => {
+      const img = new window.Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || 400;
+          canvas.height = img.naturalHeight || 300;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          resolve(canvas.toDataURL(mime.includes('png') ? 'image/png' : 'image/jpeg', 0.92));
+        } catch (e) {
+          reject(e);
+        }
+      };
+      img.onerror = () => reject(new Error('Failed to load image'));
+      img.src = src;
+    });
+
+    const dimensions = await new Promise((resolve) => {
+      const img = new window.Image();
+      img.onload = () => resolve({ width: img.naturalWidth || 400, height: img.naturalHeight || 300 });
+      img.onerror = () => resolve({ width: 400, height: 300 });
+      img.src = dataUrl;
+    });
+
+    return { dataUrl, format: mime.includes('png') ? 'PNG' : 'JPEG', ...dimensions };
+  } catch (err) {
+    console.warn('PDF image load fallback for:', att.filename, err);
+    return null;
+  }
+}
 
 export function sanitizeFilename(name, fallback = 'export') {
   const cleaned = String(name || '')
@@ -477,7 +532,7 @@ function drawRuledDottedLines(doc, x1, x2, startY, count, spacing = 20) {
   return curY;
 }
 
-export function exportExamPaperToPdf(examData, selectedCourse = null, { filename } = {}) {
+export async function exportExamPaperToPdf(examData, selectedCourse = null, { filename } = {}) {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -727,7 +782,8 @@ export function exportExamPaperToPdf(examData, selectedCourse = null, { filename
   doc.text(tr.seeAnswerSheetNotice, margin + 12, y + 15);
   y += noticeH + 16;
 
-  rawQuestions.forEach((q, idx) => {
+  for (let idx = 0; idx < rawQuestions.length; idx++) {
+    const q = rawQuestions[idx];
     const typeCode = q.typeCode || q.type_code || 'MCQ_SINGLE';
     const bodyMd = (q.bodyMd ?? q.body_md ?? '').trim();
     const points = q.points ?? 1;
@@ -776,28 +832,101 @@ export function exportExamPaperToPdf(examData, selectedCourse = null, { filename
     doc.text(typeLabel, margin, y);
     y += 11;
 
-    // Attachments indicator
-    if (attachments.length > 0) {
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
-      doc.setTextColor(79, 70, 229);
-      attachments.forEach((att) => {
-        let icon = `📎 ${tr.attachmentMedia}`;
-        if (att.mime_type?.startsWith('audio/') || att.mimeType?.startsWith('audio/')) icon = `🔊 ${tr.attachmentAudio}`;
-        else if (att.mime_type?.startsWith('video/') || att.mimeType?.startsWith('video/')) icon = `🎬 ${tr.attachmentVideo}`;
-        doc.text(`[ ${icon} : ${att.filename} ]`, margin, y);
-        y += 12;
-      });
-      y += 2;
-    }
-
-    // Question Body / Statement
+    // Question Body / Problem Statement (rendered first like Word document)
     if (bodyLines.length > 0) {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9.5);
       doc.setTextColor(30, 41, 59);
       doc.text(bodyLines, margin, y, { lineHeightFactor: 1.35 });
       y += bodyLines.length * 13 + 8;
+    }
+
+    // Question Attachments / Figures (Embedded pictures, audio/video indicators)
+    if (attachments.length > 0) {
+      for (const att of attachments) {
+        const mime = att.mime_type || att.mimeType || '';
+        const isImage = !mime || mime.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(att.filename || '');
+        const isAudio = mime.startsWith('audio/') || /\.(mp3|wav|ogg|m4a)$/i.test(att.filename || '');
+        const isVideo = mime.startsWith('video/') || /\.(mp4|webm|ogv|mov)$/i.test(att.filename || '');
+
+        if (isImage) {
+          const imgInfo = await loadImgDataForPdf(att);
+          if (imgInfo && imgInfo.dataUrl) {
+            // Sizing based on teacher displayWidth
+            const dw = att.displayWidth || '100%';
+            let scale = 1.0;
+            if (dw === '25%') scale = 0.35;
+            else if (dw === '33%') scale = 0.45;
+            else if (dw === '50%') scale = 0.6;
+            else if (dw === '75%') scale = 0.8;
+            else scale = 1.0;
+
+            const maxW = (contentWidth - 16) * scale;
+            const aspect = (imgInfo.height || 300) / (imgInfo.width || 400);
+            let targetW = maxW;
+            let targetH = targetW * aspect;
+
+            // Cap max height so image doesn't overflow page
+            const maxH = 240;
+            if (targetH > maxH) {
+              targetH = maxH;
+              targetW = targetH / aspect;
+            }
+
+            // Alignment
+            const align = att.displayAlign || 'center';
+            let targetX = margin;
+            if (align === 'center') {
+              targetX = margin + (contentWidth - targetW) / 2;
+            } else if (align === 'right') {
+              targetX = margin + contentWidth - targetW;
+            }
+
+            ensureSpace(targetH + 28, tr.questionPaperTitle);
+
+            // Subtle border around figure
+            doc.setDrawColor(226, 232, 240);
+            doc.setLineWidth(0.75);
+            doc.roundedRect(targetX - 2, y - 2, targetW + 4, targetH + 4, 3, 3, 'S');
+
+            // Embed image into PDF
+            try {
+              doc.addImage(imgInfo.dataUrl, imgInfo.format || 'JPEG', targetX, y, targetW, targetH);
+            } catch (imgErr) {
+              console.warn('doc.addImage error:', imgErr);
+            }
+            y += targetH + 6;
+
+            // Caption / Figure label
+            const captionText = (att.caption || att.filename || '').trim();
+            if (captionText) {
+              doc.setFont('helvetica', 'italic');
+              doc.setFontSize(8);
+              doc.setTextColor(100, 116, 139);
+              const capLines = doc.splitTextToSize(`Figure: ${captionText}`, contentWidth - 40);
+              doc.text(capLines, margin + contentWidth / 2, y, { align: 'center' });
+              y += capLines.length * 10 + 4;
+            }
+          } else {
+            // Fallback placeholder if image couldn't load
+            ensureSpace(24, tr.questionPaperTitle);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.setTextColor(79, 70, 229);
+            doc.text(`[ 📷 Figure : ${att.filename} ]`, margin, y);
+            y += 14;
+          }
+        } else if (isAudio || isVideo) {
+          ensureSpace(24, tr.questionPaperTitle);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.setTextColor(79, 70, 229);
+          const icon = isAudio ? '🔊' : '🎬';
+          doc.text(`[ ${icon} ${isAudio ? tr.attachmentAudio : tr.attachmentVideo} : ${att.filename} ]`, margin, y);
+          y += 14;
+        }
+      }
+      y += 6;
     }
 
     // Options for MCQ / True-False
@@ -865,7 +994,7 @@ export function exportExamPaperToPdf(examData, selectedCourse = null, { filename
     }
 
     y += 10;
-  });
+  }
 
   // ==========================================
   // PART 3: CANDIDATE ANSWER BOOKLET (FEUILLE DE RÉPONSES)
