@@ -8,6 +8,13 @@
 @tailwind utilities;
 
 @layer base {
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
   body {
     @apply bg-surface font-sans text-ink antialiased selection:bg-gblue-tint selection:text-gblue;
   }
@@ -32,7 +39,7 @@
   /* Google Colored Accent Line (Signature 4-Color bar) */
   .google-quad-bar {
     height: 4px;
-    width: 100%;
+    width: auto;
     background: linear-gradient(
       90deg,
       #4285F4 0%, #4285F4 25%,
