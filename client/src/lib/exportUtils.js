@@ -57,6 +57,47 @@ async function loadImgDataForPdf(att) {
   }
 }
 
+async function loadLogoForPdf() {
+  try {
+    if (typeof window === 'undefined') return null;
+    const dataUrl = await new Promise((resolve) => {
+      const img = new window.Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || 200;
+          canvas.height = img.naturalHeight || 200;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          resolve(canvas.toDataURL('image/png'));
+        } catch {
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+      img.src = '/logo-emblem.png';
+    });
+    return dataUrl;
+  } catch {
+    return null;
+  }
+}
+
+function drawGoogleQuadBar(doc, x, y, width, height = 3.5) {
+  const segW = width / 4;
+  const colors = [
+    [66, 133, 244],  // Google Blue
+    [234, 67, 53],   // Google Red
+    [251, 188, 5],   // Google Yellow
+    [52, 168, 83],   // Google Green
+  ];
+  colors.forEach(([r, g, b], i) => {
+    doc.setFillColor(r, g, b);
+    doc.rect(x + segW * i, y, segW + 0.3, height, 'F');
+  });
+}
+
 export function sanitizeFilename(name, fallback = 'export') {
   const cleaned = String(name || '')
     .trim()
@@ -171,41 +212,63 @@ export function exportGradesToExcel(exam, submissions, { filename, variant = 'de
   XLSX.writeFile(wb, ensureExtension(filename || defaultName, 'xlsx'));
 }
 
-export function exportGradesToPdf(exam, submissions, { filename, variant = 'detailed' } = {}) {
+export async function exportGradesToPdf(exam, submissions, { filename, variant = 'detailed' } = {}) {
   const isShort = variant === 'short';
   const doc = new jsPDF({ orientation: isShort ? 'portrait' : 'landscape', unit: 'pt', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
   const stats = computeGradeStats(submissions);
+  const logoDataUrl = await loadLogoForPdf();
 
-  // Header
+  // Top Google 4-Color Accent Strip
+  drawGoogleQuadBar(doc, 40, 22, pageWidth - 80, 3);
+
+  // Logo on first page
+  const textX = logoDataUrl ? 90 : 40;
+  if (logoDataUrl) {
+    doc.addImage(logoDataUrl, 'PNG', 40, 32, 38, 38);
+  }
+
+  // Formal Header
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(16);
+  doc.setFontSize(7.5);
+  doc.setTextColor(26, 115, 232); // Google Blue
+  doc.text('UNIEVAL  •  OFFICIAL ACADEMIC GRADE REPORT', textX, 40);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(15);
   doc.setTextColor(15, 23, 42);
-  doc.text(`${exam?.title || 'Grade List'}${isShort ? ' (Short)' : ''}`, 40, 42);
+  doc.text(`${exam?.title || 'Grade List'}${isShort ? ' (Short)' : ''}`, textX, 56);
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
+  doc.setFontSize(9.5);
   doc.setTextColor(71, 85, 105);
   const courseLine = exam?.course_code
     ? `${exam.course_code} — ${exam.course_name || ''}`
     : 'Examination Grade Sheet';
-  doc.text(courseLine, 40, 60);
+  doc.text(courseLine, textX, 71);
 
-  doc.setFontSize(9);
+  doc.setFontSize(8.5);
+  doc.setTextColor(51, 65, 85);
   if (isShort) {
     doc.text(
       `Max Score: ${exam?.max_score ?? '—'} pts   |   Passing: ${exam?.passing_score ?? '—'} pts   |   Total: ${stats.total}`,
       40,
-      76
+      90
     );
   } else {
     doc.text(
       `Max Score: ${exam?.max_score ?? '—'} pts   |   Passing Score: ${exam?.passing_score ?? '—'} pts   |   Total: ${stats.total}   |   Passed: ${stats.passedCount}   |   Failed: ${stats.failedCount}   |   Average: ${stats.avgScore} pts (${stats.avgPct}%)`,
       40,
-      76
+      90
     );
   }
-  doc.text(`Exported: ${new Date().toLocaleDateString()}`, pageWidth - 40, 42, { align: 'right' });
+  doc.setFontSize(8);
+  doc.setTextColor(100, 116, 139);
+  doc.text(`Exported: ${new Date().toLocaleDateString()}`, pageWidth - 40, 40, { align: 'right' });
+
+  doc.setDrawColor(203, 213, 225);
+  doc.setLineWidth(0.75);
+  doc.line(40, 98, pageWidth - 40, 98);
 
   const head = isShort
     ? [['Matricule', 'First Name', 'Last Name', 'Note', 'Status']]
@@ -233,7 +296,7 @@ export function exportGradesToPdf(exam, submissions, { filename, variant = 'deta
   const statusColIndex = isShort ? 4 : 6;
 
   autoTable(doc, {
-    startY: 92,
+    startY: 106,
     head,
     body,
     theme: 'grid',
@@ -540,6 +603,7 @@ export async function exportExamPaperToPdf(examData, selectedCourse = null, { fi
   const contentWidth = pageWidth - margin * 2;
   const bottomThreshold = pageHeight - 44;
   let y = margin;
+  const logoDataUrl = await loadLogoForPdf();
 
   // Language & Translation
   const rawLocale = (examData.locale || 'fr').toLowerCase();
@@ -588,29 +652,63 @@ export async function exportExamPaperToPdf(examData, selectedCourse = null, { fi
   // ==========================================
   currentSectionTitle = 'PAGE DE GARDE';
 
-  // Decorative border around Cover Page
-  doc.setDrawColor(203, 213, 225);
-  doc.setLineWidth(1);
-  doc.roundedRect(margin - 8, margin - 8, contentWidth + 16, pageHeight - (margin * 2) + 2, 6, 6, 'S');
+  // Formal Governmental Double-Line Frame + Top Google 4-Color Strip
+  const frameX = margin - 10;
+  const frameY = margin - 10;
+  const frameW = contentWidth + 20;
+  const frameH = pageHeight - margin * 2 + 4;
+  doc.setDrawColor(30, 41, 59); // slate-800 outer frame
+  doc.setLineWidth(1.2);
+  doc.rect(frameX, frameY, frameW, frameH, 'S');
+  doc.setDrawColor(203, 213, 225); // slate-300 inner frame
+  doc.setLineWidth(0.5);
+  doc.rect(frameX + 3.5, frameY + 3.5, frameW - 7, frameH - 7, 'S');
+  drawGoogleQuadBar(doc, frameX + 3.5, frameY + 3.5, frameW - 7, 3.5);
 
-  // Institution Banner
+  y += 6;
+
+  // Official Masthead with Logo on Page 1
+  if (logoDataUrl) {
+    doc.addImage(logoDataUrl, 'PNG', margin + 6, y, 42, 42);
+  }
+
+  // Right Official Stamp Box
+  doc.setDrawColor(26, 115, 232);
+  doc.setFillColor(244, 248, 255);
+  doc.roundedRect(pageWidth - margin - 88, y + 4, 82, 30, 3, 3, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7);
+  doc.setTextColor(26, 115, 232);
+  doc.text('UNIEVAL', pageWidth - margin - 47, y + 16, { align: 'center' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.5);
+  doc.setTextColor(71, 85, 105);
+  doc.text('OFFICIAL PAPER', pageWidth - margin - 47, y + 27, { align: 'center' });
+
+  // Institution Banner (Centered)
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9.5);
-  doc.setTextColor(51, 65, 85);
-  doc.text(tr.institution, pageWidth / 2, y + 8, { align: 'center' });
+  doc.setTextColor(30, 41, 59);
+  doc.text(tr.institution, pageWidth / 2, y + 10, { align: 'center' });
   y += 20;
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.setTextColor(71, 85, 105);
-  doc.text(departmentName.toUpperCase(), pageWidth / 2, y + 6, { align: 'center' });
-  y += 18;
+  doc.setFontSize(10.5);
+  doc.setTextColor(51, 65, 85);
+  doc.text(departmentName.toUpperCase(), pageWidth / 2, y + 4, { align: 'center' });
+  y += 15;
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(100, 116, 139);
-  doc.text(tr.academicYear, pageWidth / 2, y + 4, { align: 'center' });
-  y += 16;
+  doc.text(tr.academicYear, pageWidth / 2, y + 2, { align: 'center' });
+  y += 12;
+
+  // Masthead divider
+  doc.setDrawColor(203, 213, 225);
+  doc.setLineWidth(0.75);
+  doc.line(margin + 6, y, pageWidth - margin - 6, y);
+  y += 10;
 
   // Course Box
   doc.setDrawColor(226, 232, 240);
@@ -652,7 +750,7 @@ export async function exportExamPaperToPdf(examData, selectedCourse = null, { fi
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8);
-  doc.setTextColor(79, 70, 229);
+  doc.setTextColor(26, 115, 232);
   doc.text(tr.studentInfoTitle, margin + 20, y + 14);
 
   doc.setFont('helvetica', 'normal');
@@ -730,12 +828,12 @@ export async function exportExamPaperToPdf(examData, selectedCourse = null, { fi
   doc.setDrawColor(203, 213, 225);
   doc.setFillColor(255, 255, 255);
   doc.roundedRect(stripX, y, stripW, instrH, 3, 3, 'FD');
-  doc.setFillColor(79, 70, 229);
+  doc.setFillColor(26, 115, 232);
   doc.rect(stripX, y, 3, instrH, 'F');
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7.5);
-  doc.setTextColor(79, 70, 229);
+  doc.setTextColor(26, 115, 232);
   doc.text(tr.instructionsTitle, stripX + 12, y + 12);
 
   doc.setFont('helvetica', 'italic');
@@ -747,8 +845,8 @@ export async function exportExamPaperToPdf(examData, selectedCourse = null, { fi
   // Bottom Notice on Page 1
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
-  doc.setTextColor(79, 70, 229);
-  doc.text(tr.startExamNotice, pageWidth / 2, pageHeight - margin - 8, { align: 'center' });
+  doc.setTextColor(26, 115, 232);
+  doc.text(tr.startExamNotice, pageWidth / 2, pageHeight - margin - 10, { align: 'center' });
 
   // ==========================================
   // PART 2: QUESTION PAPER (SUJET D'EXAMEN)
@@ -770,15 +868,15 @@ export async function exportExamPaperToPdf(examData, selectedCourse = null, { fi
 
   // Single Important Notice before all exercises (Mentioned once here)
   const noticeH = 24;
-  doc.setDrawColor(199, 210, 254); // indigo-200
-  doc.setFillColor(245, 247, 255); // indigo-50
+  doc.setDrawColor(191, 219, 254); // blue-200
+  doc.setFillColor(244, 248, 255); // google blue tint
   doc.roundedRect(margin, y, contentWidth, noticeH, 3, 3, 'FD');
-  doc.setFillColor(79, 70, 229); // indigo-600
+  doc.setFillColor(26, 115, 232); // google blue
   doc.rect(margin, y, 3.5, noticeH, 'F');
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
-  doc.setTextColor(67, 56, 202); // indigo-700
+  doc.setTextColor(26, 115, 232);
   doc.text(tr.seeAnswerSheetNotice, margin + 12, y + 15);
   y += noticeH + 16;
 
@@ -912,7 +1010,7 @@ export async function exportExamPaperToPdf(examData, selectedCourse = null, { fi
             ensureSpace(24, tr.questionPaperTitle);
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(8);
-            doc.setTextColor(79, 70, 229);
+            doc.setTextColor(26, 115, 232);
             doc.text(`[ 📷 Figure : ${att.filename} ]`, margin, y);
             y += 14;
           }
@@ -920,7 +1018,7 @@ export async function exportExamPaperToPdf(examData, selectedCourse = null, { fi
           ensureSpace(24, tr.questionPaperTitle);
           doc.setFont('helvetica', 'normal');
           doc.setFontSize(8);
-          doc.setTextColor(79, 70, 229);
+          doc.setTextColor(26, 115, 232);
           const icon = isAudio ? '🔊' : '🎬';
           doc.text(`[ ${icon} ${isAudio ? tr.attachmentAudio : tr.attachmentVideo} : ${att.filename} ]`, margin, y);
           y += 14;
@@ -1005,12 +1103,12 @@ export async function exportExamPaperToPdf(examData, selectedCourse = null, { fi
   drawRunningHeader(tr.answerBookletTitle);
 
   // Section Banner: Feuille de Réponses
-  doc.setDrawColor(79, 70, 229);
-  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(26, 115, 232);
+  doc.setFillColor(244, 248, 255);
   doc.roundedRect(margin, y, contentWidth, 26, 3, 3, 'FD');
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
-  doc.setTextColor(79, 70, 229);
+  doc.setTextColor(26, 115, 232);
   doc.text(tr.answerBookletTitle, pageWidth / 2, y + 17, { align: 'center' });
   y += 34;
 
