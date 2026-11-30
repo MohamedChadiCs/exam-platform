@@ -835,7 +835,7 @@ export default function TakeExam() {
     return (
       <div className="relative text-center pb-4 pt-2">
         <div className="flex items-center justify-center gap-3 mb-3">
-          <img src="/logo-emblem.png" alt="UniEval" className="h-10 w-10 object-contain" />
+          <img src="/logo-emblem.png" alt="UniEval" className="h-12 w-12 object-contain" />
           <span className="font-sans text-xl font-bold tracking-tight text-ink flex items-center gap-1">
             <span className="text-gblue">Uni</span><span className="text-gred">E</span><span className="text-gyellow">v</span><span className="text-ggreen">al</span>
           </span>
@@ -974,7 +974,7 @@ export default function TakeExam() {
         <div className="mx-auto max-w-[1550px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           {/* Left: Exam title & Cloud Sync Status */}
           <div className="flex items-center gap-3">
-            <img src="/logo-emblem.png" alt="UniEval" className="h-7 w-7 object-contain hidden sm:block" />
+            <img src="/logo-emblem.png" alt="UniEval" className="h-8 w-8 object-contain hidden sm:block" />
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-sans font-bold text-ink text-sm sm:text-base">

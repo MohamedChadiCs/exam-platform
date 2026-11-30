@@ -601,7 +601,7 @@ export default function ExamPaperEditor() {
             </Link>
             <div className="h-4 w-px bg-line" />
             <div className="flex items-center gap-2">
-              <img src="/logo-emblem.png" alt="UniEval" className="h-6 w-6 object-contain" />
+              <img src="/logo-emblem.png" alt="UniEval" className="h-8 w-8 object-contain" />
               <div>
                 <span className="text-xs font-bold text-gblue">UniEval Paper Creator</span>
                 <div className="text-xs text-ink-soft">
@@ -1587,7 +1587,7 @@ export default function ExamPaperEditor() {
           return (
             <div className="border-b border-line pb-4 text-center">
               <div className="flex items-center justify-center gap-2 mb-2">
-                <img src="/logo-emblem.png" alt="UniEval" className="h-8 w-8 object-contain" />
+                <img src="/logo-emblem.png" alt="UniEval" className="h-10 w-10 object-contain" />
                 <span className="font-sans text-lg font-bold tracking-tight text-ink flex items-center gap-1">
                   <span className="text-gblue">Uni</span><span className="text-gred">E</span><span className="text-gyellow">v</span><span className="text-ggreen">al</span>
                 </span>

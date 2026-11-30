@@ -9,7 +9,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
       {/* Top Header */}
       <header className="flex items-center justify-between mx-auto w-full max-w-5xl">
         <Link to="/login" className="flex items-center gap-3 group transition-transform duration-200 hover:scale-105">
-          <img src="/logo-emblem.png" alt="UniEval Logo" className="h-9 w-9 object-contain" />
+          <img src="/logo-emblem.png" alt="UniEval Logo" className="h-10 w-10 object-contain" />
           <span className="font-sans text-xl font-bold tracking-tight text-ink flex items-center gap-1">
             <span className="text-gblue">Uni</span>
             <span className="text-gred">E</span>
@@ -30,7 +30,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
             <div className="p-8 sm:p-10">
               {/* Header inside card */}
               <div className="text-center mb-6">
-                <img src="/logo.png" alt="UniEval" className="mx-auto h-16 object-contain mb-3" />
+                <img src="/logo.png" alt="UniEval" className="mx-auto h-24 object-contain mb-4" />
                 <h1 className="text-2xl font-bold tracking-tight text-ink">{title}</h1>
                 {subtitle && <p className="mt-2 text-sm text-ink-soft leading-relaxed">{subtitle}</p>}
               </div>

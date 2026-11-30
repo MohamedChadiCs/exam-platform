@@ -44,7 +44,7 @@ export default function AppShell() {
         {/* Brand Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-line/60">
           <div className="flex items-center gap-3">
-            <img src="/logo-emblem.png" alt="UniEval" className="h-8 w-8 object-contain" />
+            <img src="/logo-emblem.png" alt="UniEval" className="h-9 w-9 object-contain" />
             <div className="flex flex-col">
               <span className="font-sans text-base font-bold tracking-tight text-ink flex items-center gap-1">
                 <span className="text-gblue">Uni</span><span className="text-gred">E</span><span className="text-gyellow">v</span><span className="text-ggreen">al</span>
@@ -97,7 +97,7 @@ export default function AppShell() {
       <div className="relative z-10 flex min-w-0 flex-col bg-surface">
         <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-white/95 px-4 py-3 backdrop-blur-md md:hidden shadow-2xs">
           <div className="flex items-center gap-2.5">
-            <img src="/logo-emblem.png" alt="UniEval" className="h-7 w-7 object-contain" />
+            <img src="/logo-emblem.png" alt="UniEval" className="h-8 w-8 object-contain" />
             <span className="font-sans text-sm font-bold tracking-tight text-ink">UniEval</span>
           </div>
           <div className="flex items-center gap-2">
