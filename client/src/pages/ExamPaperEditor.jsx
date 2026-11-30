@@ -1626,40 +1626,40 @@ export default function ExamPaperEditor() {
               {/* DUAL PAPERS VIEW: SIDE BY SIDE */}
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
                 {/* SHEET 1 */}
-                <div className="relative rounded-sm border border-slate-300 bg-white p-5 sm:p-7 shadow-xl transition-all">
+                <div className="academic-sheet p-6 sm:p-9">
                   {renderAcademicHeader()}
                   {renderInstructions()}
 
-                  <div className="divide-y divide-slate-200">
+                  <div className="divide-y divide-parchment-border/80">
                     {sheet1Questions.map((q, subIdx) => renderQuestionItem(q, subIdx))}
                   </div>
 
-                  <div className="mt-5 border-t border-slate-200 pt-2 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+                  <div className="mt-5 border-t border-parchment-border pt-2 flex items-center justify-between text-[11px] text-ink-faint font-serif italic">
                     <span>Sheet 1 of 2</span>
                     <span>(Continued on Sheet 2 →)</span>
                   </div>
                 </div>
 
                 {/* SHEET 2 */}
-                <div className="relative rounded-sm border border-slate-300 bg-white p-5 sm:p-7 shadow-xl transition-all">
+                <div className="academic-sheet p-6 sm:p-9">
                   {/* Sheet 2 Continuation Header */}
-                  <div className="border-b border-slate-900 pb-2.5 text-center">
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                  <div className="border-b border-oxford pb-2.5 text-center">
+                    <div className="font-cinzel text-[10px] font-bold uppercase tracking-widest text-oxford">
                       Department of {selectedCourse?.department_name || 'Academic Studies'}
                     </div>
-                    <div className="mt-0.5 text-base font-bold uppercase tracking-tight text-slate-800 font-serif">
+                    <div className="mt-0.5 text-base font-bold uppercase tracking-tight text-oxford font-serif">
                       {exam.title || 'Examination'} — Continuation Sheet
                     </div>
-                    <div className="mt-0.5 text-[11px] text-slate-500 font-mono">
+                    <div className="mt-0.5 text-[11px] text-ink-soft font-serif">
                       Course: <strong>{selectedCourse?.code || 'Course'}</strong> • Sheet 2 of 2
                     </div>
                   </div>
 
-                  <div className="divide-y divide-slate-200 mt-2">
+                  <div className="divide-y divide-parchment-border/80 mt-2">
                     {sheet2Questions.length > 0 ? (
                       sheet2Questions.map((q, subIdx) => renderQuestionItem(q, splitIdx + subIdx))
                     ) : (
-                      <div className="py-8 text-center text-xs text-slate-400 italic">
+                      <div className="py-8 text-center text-xs text-ink-faint italic font-serif">
                         Sheet 2 will hold the remaining exercises as you add more questions.
                       </div>
                     )}
@@ -1667,11 +1667,11 @@ export default function ExamPaperEditor() {
 
                   {renderAddQuestionBar()}
 
-                  <div className="mt-5 border-t border-slate-200 pt-3 text-center">
-                    <div className="text-[11px] font-bold uppercase tracking-widest text-slate-600 font-serif">
+                  <div className="mt-5 border-t border-parchment-border pt-3 text-center">
+                    <div className="font-cinzel text-[11px] font-bold uppercase tracking-widest text-ink-faint">
                       — END OF EXAMINATION PAPER —
                     </div>
-                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-ink-faint font-serif italic">
                       <span>Sheet 2 of 2</span>
                       <span>Total Exercises: {questions.length}</span>
                     </div>
@@ -1688,21 +1688,21 @@ export default function ExamPaperEditor() {
             {error && <div className="mb-3"><Alert variant="danger">{error}</Alert></div>}
             {successMsg && <div className="mb-3"><Alert variant="ok">{successMsg}</Alert></div>}
 
-            <div className="relative rounded-sm border border-slate-300 bg-white p-5 sm:p-7 shadow-xl transition-all">
+            <div className="academic-sheet p-6 sm:p-9">
               {renderAcademicHeader()}
               {renderInstructions()}
 
-              <div className="divide-y divide-slate-200">
+              <div className="divide-y divide-parchment-border/80">
                 {questions.map((q, idx) => renderQuestionItem(q, idx))}
               </div>
 
               {renderAddQuestionBar()}
 
-              <div className="mt-6 border-t border-slate-200 pt-3 text-center">
-                <div className="text-[11px] font-bold uppercase tracking-widest text-slate-600 font-serif">
+              <div className="mt-6 border-t border-parchment-border pt-3 text-center">
+                <div className="font-cinzel text-[11px] font-bold uppercase tracking-widest text-ink-faint">
                   — END OF EXAMINATION PAPER —
                 </div>
-                <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+                <div className="mt-2 flex items-center justify-between text-[11px] text-ink-faint font-serif italic">
                   <span>Page 1 of 1</span>
                   <span>Total Exercises: {questions.length}</span>
                 </div>

@@ -35,7 +35,8 @@ uploadsRouter.post(
       throw AppError.badRequest(`Unsupported file type: ${body.mimeType}. Allowed: images, audio, video.`);
     }
 
-    const buf = Buffer.from(body.dataBase64, 'base64');
+    const cleanBase64 = body.dataBase64.replace(/^data:[^;]+;base64,/, '');
+    const buf = Buffer.from(cleanBase64, 'base64');
     if (buf.length > MAX_FILE_SIZE) {
       throw AppError.badRequest(`File too large (${(buf.length / 1024 / 1024).toFixed(1)} MB). Max: 5 MB.`);
     }

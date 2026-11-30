@@ -87,13 +87,35 @@ async function syncExamQuestions(db, examId, professorId, questions) {
           );
         }
       }
-    } else if (q.categoryId !== undefined) {
+    } else {
+      if (q.categoryId !== undefined) {
+        await db.query(
+          `UPDATE questions SET category_id = $1
+            WHERE id = (SELECT question_id FROM question_versions WHERE id = $2)
+              AND owner_id = $3`,
+          [q.categoryId ?? null, qvId, professorId]
+        );
+      }
+
+      const fullConfig = { ...(q.config ?? {}), attachments: q.attachments || [] };
       await db.query(
-        `UPDATE questions SET category_id = $1
-          WHERE id = (SELECT question_id FROM question_versions WHERE id = $2)
-            AND owner_id = $3`,
-        [q.categoryId ?? null, qvId, professorId]
+        `UPDATE question_versions
+            SET title = $1, body_md = $2, explanation_md = $3, default_points = $4, config = $5
+          WHERE id = $6`,
+        [q.title ?? null, q.bodyMd, q.explanationMd ?? null, q.points, JSON.stringify(fullConfig), qvId]
       );
+
+      if (q.options && q.options.length > 0) {
+        await db.query(`DELETE FROM answer_options WHERE question_version_id = $1`, [qvId]);
+        for (let optIdx = 0; optIdx < q.options.length; optIdx++) {
+          const opt = q.options[optIdx];
+          await db.query(
+            `INSERT INTO answer_options (question_version_id, position, body_md, is_correct, feedback_md)
+             VALUES ($1, $2, $3, $4, $5)`,
+            [qvId, optIdx, opt.bodyMd, opt.isCorrect ?? false, opt.feedbackMd ?? null]
+          );
+        }
+      }
     }
 
     await db.query(
@@ -103,11 +125,33 @@ async function syncExamQuestions(db, examId, professorId, questions) {
     );
 
     if (q.attachments && Array.isArray(q.attachments) && q.attachments.length > 0) {
-      const attIds = q.attachments.map((a) => a.id).filter(Boolean);
-      if (attIds.length > 0) {
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const validAttIds = [];
+
+      for (const att of q.attachments) {
+        if (att.id && uuidRegex.test(att.id)) {
+          validAttIds.push(att.id);
+        } else if (att.dataBase64) {
+          // Persist embedded base64 attachment if it wasn't pre-uploaded
+          const cleanB64 = att.dataBase64.replace(/^data:[^;]+;base64,/, '');
+          const buf = Buffer.from(cleanB64, 'base64');
+          const { rows: newAtt } = await db.query(
+            `INSERT INTO question_attachments (question_version_id, owner_id, filename, mime_type, size_bytes, data, position)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)
+             RETURNING id`,
+            [qvId, professorId, att.filename || 'attachment', att.mime_type || att.mimeType || 'image/jpeg', buf.length, buf, validAttIds.length]
+          );
+          if (newAtt[0]) {
+            validAttIds.push(newAtt[0].id);
+            att.id = newAtt[0].id;
+          }
+        }
+      }
+
+      if (validAttIds.length > 0) {
         await db.query(
           `UPDATE question_attachments SET question_version_id = $1 WHERE id = ANY($2::uuid[])`,
-          [qvId, attIds]
+          [qvId, validAttIds]
         );
       }
     }
@@ -225,7 +269,8 @@ examsRouter.get('/:id', async (req, res) => {
   let attachments = [];
   if (qvIds.length > 0) {
     const { rows: attRows } = await query(
-      `SELECT id, question_version_id, filename, mime_type, size_bytes, position, created_at
+      `SELECT id, question_version_id, filename, mime_type, size_bytes, position, created_at,
+              encode(data, 'base64') as data_base64
          FROM question_attachments WHERE question_version_id = ANY($1::uuid[])
          ORDER BY position, created_at`,
       [qvIds]
@@ -239,13 +284,17 @@ examsRouter.get('/:id', async (req, res) => {
     q.attachments = dbAtts.length > 0
       ? dbAtts.map((a) => {
           const cfg = configAtts.find((c) => c.id === a.id || c.filename === a.filename) || {};
+          const mime = a.mime_type || 'image/jpeg';
+          const base64Data = a.data_base64
+            ? `data:${mime};base64,${a.data_base64}`
+            : (cfg.dataBase64 || null);
           return {
             ...a,
             url: `/api/v1/uploads/${a.id}`,
+            dataBase64: base64Data,
             displayWidth: cfg.displayWidth || '100%',
             displayAlign: cfg.displayAlign || 'center',
             caption: cfg.caption || '',
-            ...(cfg.dataBase64 ? { dataBase64: cfg.dataBase64 } : {}),
           };
         })
       : configAtts;
@@ -541,7 +590,8 @@ examsRouter.get('/:id/submissions/:sessionId', async (req, res) => {
   let attachments = [];
   if (qvIds.length > 0) {
     const { rows: attRows } = await query(
-      `SELECT id, question_version_id, filename, mime_type, size_bytes, position, created_at
+      `SELECT id, question_version_id, filename, mime_type, size_bytes, position, created_at,
+              encode(data, 'base64') as data_base64
          FROM question_attachments WHERE question_version_id = ANY($1::uuid[])
          ORDER BY position, created_at`,
       [qvIds]
@@ -555,13 +605,17 @@ examsRouter.get('/:id/submissions/:sessionId', async (req, res) => {
     q.attachments = dbAtts.length > 0
       ? dbAtts.map((a) => {
           const cfg = configAtts.find((c) => c.id === a.id || c.filename === a.filename) || {};
+          const mime = a.mime_type || 'image/jpeg';
+          const base64Data = a.data_base64
+            ? `data:${mime};base64,${a.data_base64}`
+            : (cfg.dataBase64 || null);
           return {
             ...a,
             url: `/api/v1/uploads/${a.id}`,
+            dataBase64: base64Data,
             displayWidth: cfg.displayWidth || '100%',
             displayAlign: cfg.displayAlign || 'center',
             caption: cfg.caption || '',
-            ...(cfg.dataBase64 ? { dataBase64: cfg.dataBase64 } : {}),
           };
         })
       : configAtts;

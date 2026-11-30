@@ -405,7 +405,8 @@ studentRouter.get('/sessions/:id', requireApprovedStudent, async (req, res) => {
   let attachments = [];
   if (qvIds.length > 0) {
     const { rows: attRows } = await query(
-      `SELECT id, question_version_id, filename, mime_type, size_bytes, position
+      `SELECT id, question_version_id, filename, mime_type, size_bytes, position,
+              encode(data, 'base64') as data_base64
          FROM question_attachments WHERE question_version_id = ANY($1::uuid[])
          ORDER BY position, created_at`,
       [qvIds]
@@ -433,13 +434,17 @@ studentRouter.get('/sessions/:id', requireApprovedStudent, async (req, res) => {
     const mergedAtts = qAtts.length > 0
       ? qAtts.map((a) => {
           const cfg = configAtts.find((c) => c.id === a.id || c.filename === a.filename) || {};
+          const mime = a.mime_type || 'image/jpeg';
+          const base64Data = a.data_base64
+            ? `data:${mime};base64,${a.data_base64}`
+            : (cfg.dataBase64 || null);
           return {
             ...a,
             url: `/api/v1/uploads/${a.id}`,
+            dataBase64: base64Data,
             displayWidth: cfg.displayWidth || '100%',
             displayAlign: cfg.displayAlign || 'center',
             caption: cfg.caption || '',
-            ...(cfg.dataBase64 ? { dataBase64: cfg.dataBase64 } : {}),
           };
         })
       : configAtts;

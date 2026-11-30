@@ -11,6 +11,25 @@ import { useAuth } from '../lib/AuthContext';
 import Alert from '../components/Alert';
 import CodeMorph from '../components/CodeMorph';
 
+// Convert number to Roman numerals for classical Oxford examination tripos style
+function toRoman(num) {
+  if (!num || num < 1) return String(num);
+  const lookup = [
+    ['M', 1000], ['CM', 900], ['D', 500], ['CD', 400],
+    ['C', 100], ['XC', 90], ['L', 50], ['XL', 40],
+    ['X', 10], ['IX', 9], ['V', 5], ['IV', 4], ['I', 1]
+  ];
+  let roman = '';
+  let n = num;
+  for (const [letter, val] of lookup) {
+    while (n >= val) {
+      roman += letter;
+      n -= val;
+    }
+  }
+  return roman || String(num);
+}
+
 export default function TakeExam() {
   const { sessionId } = useParams();
   const { t } = useTranslation();
@@ -436,38 +455,40 @@ export default function TakeExam() {
   // Helper to render individual student exercise item
   function renderStudentExercise(q, idx) {
     const isAnswered = !!answers[q.questionVersionId];
+    const romanNumeral = toRoman(idx + 1);
 
     return (
       <div
         key={q.questionVersionId || idx}
         id={`student-exercise-${idx + 1}`}
-        className="group relative py-3 first:pt-1.5 border-b border-slate-200 last:border-b-0"
+        className="group relative py-4 first:pt-2 border-b border-parchment-border/80 last:border-b-0"
       >
         {/* Exercise Header on Paper */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="font-serif text-sm sm:text-base font-bold text-slate-900">
-              Exercise {idx + 1}{q.title ? ` — ${q.title}` : ''}
+            <span className="font-serif text-sm sm:text-base font-bold text-oxford">
+              Exercise {romanNumeral}{q.title ? ` — ${q.title}` : ''}
             </span>
-            <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+            <span className="academic-pill text-[10px]">
               {TYPE_LABELS[q.typeCode] || q.typeCode}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             {isAnswered && (
-              <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+              <span className="flex items-center gap-1 font-cinzel text-[11px] font-bold text-ok" title="Exercise completed">
                 <CheckCircle2 size={13} />
+                <span className="hidden sm:inline">Answered</span>
               </span>
             )}
-            <span className="font-mono text-xs font-bold text-slate-700">
+            <span className="font-mono text-xs font-bold text-ink-soft">
               [ {q.points} {q.points === 1 ? 'pt' : 'pts'} ]
             </span>
           </div>
         </div>
 
         {/* Question Text / Prompt */}
-        <div className="mt-2 text-xs sm:text-[13px] leading-relaxed font-medium text-slate-800 whitespace-pre-wrap">
+        <div className="mt-2 text-xs sm:text-[13.5px] leading-relaxed font-serif text-ink whitespace-pre-wrap">
           {q.bodyMd}
         </div>
 
@@ -480,52 +501,58 @@ export default function TakeExam() {
               const isAudio = mime.startsWith('audio/') || /\.(mp3|wav|ogg|m4a)$/i.test(att.filename || '');
               const isVideo = mime.startsWith('video/') || /\.(mp4|webm|ogv|mov)$/i.test(att.filename || '');
               const mediaSrc = resolveMediaUrl(att);
+              const b64Src = att.dataBase64
+                ? (att.dataBase64.startsWith('data:') ? att.dataBase64 : `data:${mime || 'image/jpeg'};base64,${att.dataBase64}`)
+                : '';
               const displayWidth = att.displayWidth || '100%';
               const displayAlign = att.displayAlign || 'center';
               const justifyClass = displayAlign === 'left' ? 'justify-start' : displayAlign === 'right' ? 'justify-end' : 'justify-center';
 
               return (
-                <div key={att.id || aIdx} className={`flex ${justifyClass} my-2`}>
+                <div key={att.id || aIdx} className={`flex ${justifyClass} my-3`}>
                   {isImage && (
                     <div
                       style={{ width: displayWidth, maxWidth: '100%' }}
                       className="group/fig relative flex flex-col items-center"
                     >
-                      <div className="relative overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition-shadow hover:shadow-md">
+                      <div className="relative overflow-hidden rounded-xs border-2 border-parchment-border bg-white p-2 shadow-academic transition-shadow hover:shadow-md">
                         <img
                           src={mediaSrc}
                           alt={att.caption || att.filename}
                           onClick={() => setZoomImage({ src: mediaSrc, caption: att.caption || att.filename })}
                           onError={(e) => {
-                            if (att.dataBase64 && e.target.src !== att.dataBase64) {
-                              e.target.src = `data:${mime || 'image/jpeg'};base64,${att.dataBase64}`;
+                            if (b64Src && e.target.src !== b64Src) {
+                              e.target.src = b64Src;
+                            } else if (att.id && !e.target.src.includes('onrender.com')) {
+                              e.target.src = `https://exam-platform-sagh.onrender.com/api/v1/uploads/${att.id}`;
                             }
                           }}
-                          className="max-h-[380px] w-full cursor-zoom-in rounded object-contain bg-slate-50/50"
+                          className="max-h-[380px] w-full cursor-zoom-in rounded-xs object-contain bg-parchment-light"
                         />
                         <button
                           type="button"
                           onClick={() => setZoomImage({ src: mediaSrc, caption: att.caption || att.filename })}
-                          className="absolute bottom-2 right-2 flex items-center gap-1 rounded bg-black/70 px-2 py-1 text-[10px] font-medium text-white opacity-0 backdrop-blur-xs transition-opacity group-hover/fig:opacity-100"
-                          title="Click to view full size"
+                          className="absolute bottom-3 right-3 flex items-center gap-1 rounded bg-oxford/85 px-2 py-1 text-[10px] font-serif font-medium text-parchment opacity-0 backdrop-blur-xs transition-opacity group-hover/fig:opacity-100 hover:bg-oxford"
+                          title="Click to view full size plate"
                         >
-                          <ZoomIn size={12} />
-                          <span>Enlarge</span>
+                          <ZoomIn size={12} className="text-gold" />
+                          <span>Enlarge Plate</span>
                         </button>
                       </div>
                       {/* Word-style Figure Caption */}
-                      {(att.caption || att.filename) && (
-                        <div className="mt-1.5 text-center text-xs italic text-slate-600">
-                          Figure: {att.caption || att.filename}
-                        </div>
-                      )}
+                      <div className="mt-2 text-center font-serif text-xs italic text-ink-soft">
+                        <span className="font-semibold text-oxford not-italic font-cinzel text-[11px] tracking-wide">
+                          Figure {aIdx + 1}
+                        </span>
+                        {att.caption ? ` — ${att.caption}` : att.filename ? ` — ${att.filename}` : ''}
+                      </div>
                     </div>
                   )}
 
                   {isAudio && (
-                    <div className="w-full max-w-md rounded-lg border border-slate-200 bg-slate-50/80 p-3">
-                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-800 truncate">
-                        <Music size={14} className="text-amber-600 shrink-0" />
+                    <div className="w-full max-w-md rounded-sm border border-parchment-border bg-parchment-light p-3 shadow-xs">
+                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-serif font-semibold text-oxford truncate">
+                        <Music size={14} className="text-gold-dark shrink-0" />
                         <span className="truncate">{att.caption || att.filename}</span>
                       </div>
                       <audio controls src={mediaSrc} className="w-full" />
@@ -533,24 +560,23 @@ export default function TakeExam() {
                   )}
 
                   {isVideo && (
-                    <div
-                      style={{ width: displayWidth, maxWidth: '100%' }}
-                      className="rounded-lg border border-slate-200 bg-slate-50/80 p-2"
-                    >
-                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-800 truncate">
-                        <Video size={14} className="text-blue-600 shrink-0" />
-                        <span className="truncate">{att.caption || att.filename}</span>
-                      </div>
-                      <video controls src={mediaSrc} className="max-h-[340px] w-full rounded bg-black" />
+                    <div className="w-full max-w-lg rounded-sm border border-parchment-border bg-parchment-light p-2 shadow-xs">
+                      <video controls src={mediaSrc} className="w-full rounded-xs max-h-[320px] bg-black" />
+                      {(att.caption || att.filename) && (
+                        <div className="mt-1 text-center font-serif text-xs italic text-ink-soft">
+                          {att.caption || att.filename}
+                        </div>
+                      )}
                     </div>
                   )}
 
                   {!isImage && !isAudio && !isVideo && (
                     <a
                       href={mediaSrc}
+                      download={att.filename}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center gap-2 rounded border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-mark hover:underline shadow-xs"
+                      className="flex items-center gap-2 rounded-sm border border-parchment-border bg-parchment-light px-3 py-2 text-xs font-serif font-medium text-oxford hover:underline shadow-xs"
                     >
                       <Paperclip size={14} />
                       <span className="truncate">{att.filename}</span>
@@ -580,28 +606,28 @@ export default function TakeExam() {
                   <div
                     key={opt.id || oIdx}
                     onClick={() => handleSelectOption(q.questionVersionId, opt.id, isMulti)}
-                    className={`group/opt relative flex cursor-pointer items-center gap-3.5 rounded-xl border p-3 text-xs transition-all duration-200 select-none ${
+                    className={`group/opt relative flex cursor-pointer items-center gap-3.5 rounded-sm border p-3 text-xs transition-all duration-150 select-none ${
                       isSelected
-                        ? 'border-mark bg-mark-tint/40 shadow-sm shadow-mark/10 text-ink ring-2 ring-mark/25'
-                        : 'border-slate-200/90 bg-white/70 hover:bg-white hover:border-mark/40 hover:shadow-xs text-slate-700'
+                        ? 'border-oxford bg-parchment-light shadow-xs text-ink ring-1 ring-oxford'
+                        : 'border-parchment-border/90 bg-white hover:bg-parchment-light/80 hover:border-oxford/40 text-ink-soft'
                     }`}
                   >
                     <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all duration-200 ${
+                      className={`option-seal ${
                         isSelected
-                          ? 'bg-mark text-white shadow-sm shadow-mark/30 scale-105'
-                          : 'border border-slate-300 bg-white text-slate-600 group-hover/opt:border-mark/40 group-hover/opt:text-mark'
+                          ? 'option-seal-selected'
+                          : 'group-hover/opt:border-oxford/40 group-hover/opt:text-oxford'
                       }`}
                     >
                       {letter}
                     </span>
-                    <span className="flex-1 leading-relaxed font-normal">{opt.body_md || opt.bodyMd}</span>
+                    <span className="flex-1 font-serif text-[13px] leading-relaxed font-normal text-ink">{opt.body_md || opt.bodyMd}</span>
                     {isSelected ? (
-                      <span className="flex items-center gap-1 rounded-full bg-mark/10 px-2.5 py-0.5 text-[10px] font-bold text-mark tracking-wide shrink-0">
-                        <CheckCircle2 size={11} /> Selected
+                      <span className="flex items-center gap-1 rounded-sm bg-oxford/10 px-2 py-0.5 font-cinzel text-[10px] font-bold text-oxford tracking-wider shrink-0 border border-oxford/20">
+                        <CheckCircle2 size={11} className="text-oxford" /> SELECTED
                       </span>
                     ) : (
-                      <span className="h-4 w-4 rounded-full border border-slate-300/80 group-hover/opt:border-mark/30 shrink-0 transition-colors" />
+                      <span className="h-3.5 w-3.5 rounded-full border border-parchment-border group-hover/opt:border-oxford/30 shrink-0 transition-colors" />
                     )}
                   </div>
                 );
@@ -829,42 +855,59 @@ export default function TakeExam() {
     );
   }
 
-  // Academic Header Banner for Student Paper (matches ExamPaperEditor layout)
+  // Academic Header Banner for Student Paper (Oxford Tripos Journal layout)
   function renderStudentAcademicHeader() {
     return (
-      <div className="border-b-2 border-slate-900/80 pb-4 text-center">
-        <div className="text-[11px] font-bold uppercase tracking-widest text-slate-500">
+      <div className="text-center pb-4">
+        {/* University / Faculty Seal Emblem */}
+        <div className="flex items-center justify-center gap-3 mb-2">
+          <div className="h-px w-16 bg-gold/50" />
+          <div className="oxford-seal">
+            <BookOpen size={18} className="text-oxford" />
+          </div>
+          <div className="h-px w-16 bg-gold/50" />
+        </div>
+
+        <div className="font-cinzel text-xs font-bold uppercase tracking-[0.2em] text-oxford">
+          FACULTY OF SCIENCES &amp; HUMANITIES
+        </div>
+        <div className="mt-0.5 text-[11px] font-serif uppercase tracking-widest text-ink-soft">
           Department of {session?.departmentName || 'Academic Studies'}
         </div>
+
         {(session?.courseCode || session?.courseName) && (
-          <div className="mt-1 flex items-center justify-center gap-2 text-xs">
-            <span className="text-[11px] font-semibold uppercase text-slate-400">Course:</span>
-            <span className="font-bold text-slate-800">
+          <div className="mt-1 flex items-center justify-center gap-2 font-serif text-xs">
+            <span className="font-cinzel text-[10.5px] uppercase text-ink-faint">COURSE:</span>
+            <span className="font-bold text-ink">
               {[session?.courseCode, session?.courseName].filter(Boolean).join(' — ')}
             </span>
           </div>
         )}
-        <h1 className="mt-1.5 text-2xl sm:text-3xl font-black uppercase tracking-tight text-slate-900 font-serif">
-          {session?.examTitle || 'Official Examination'}
+
+        <h1 className="mt-2 text-2xl sm:text-3xl font-serif font-black uppercase tracking-tight text-oxford">
+          {session?.examTitle || 'Official Tripos Examination'}
         </h1>
 
-        {/* Exam Meta Strip on Paper */}
-        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5 border-t border-slate-200/80 pt-3 text-xs text-slate-600">
-          <div className="glass-pill">
-            <Clock size={12} className="text-slate-500" />
-            <span>Duration: <strong className="text-slate-800">{session?.durationMinutes || 60} min</strong></span>
+        {/* Oxford Double Rule */}
+        <div className="oxford-rule" />
+
+        {/* Candidate & Examination Meta Strip */}
+        <div className="flex flex-wrap items-center justify-center gap-2.5 font-serif text-xs text-ink-soft">
+          <div className="academic-pill">
+            <Clock size={12} className="text-oxford" />
+            <span>Time Allowed: <strong className="text-oxford">{session?.durationMinutes || 60} min</strong></span>
           </div>
-          <div className="glass-pill">
-            <Award size={12} className="text-slate-500" />
-            <span>Total Points: <strong className="text-slate-800">{totalPoints} pts</strong></span>
+          <div className="academic-pill">
+            <Award size={12} className="text-oxford" />
+            <span>Total Marks: <strong className="text-oxford">{totalPoints} pts</strong></span>
           </div>
           {session?.passingScore != null && (
-            <div className="glass-pill">
-              <span>Pass Grade: <strong className="text-slate-800">{session.passingScore} pts</strong></span>
+            <div className="academic-pill">
+              <span>Pass Grade: <strong className="text-oxford">{session.passingScore} pts</strong></span>
             </div>
           )}
-          <div className="glass-pill bg-mark-tint/40 border-mark/20 text-mark">
-            <span>Candidate: <strong className="font-bold">{candidateName}</strong></span>
+          <div className="academic-pill border-oxford/30 bg-oxford/5 text-oxford font-semibold">
+            <span>Candidate: <strong>{candidateName}</strong></span>
           </div>
         </div>
       </div>
@@ -874,17 +917,17 @@ export default function TakeExam() {
   // Instructions to Candidates
   function renderStudentInstructions() {
     return (
-      <div className="my-4 rounded-xl border border-slate-200/80 bg-slate-50/70 backdrop-blur-xs p-3.5 text-xs leading-relaxed text-slate-700 shadow-2xs">
-        <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-slate-900 text-[11px]">
-          <BookOpen size={13} className="text-mark" />
-          <span>Instructions to Candidates:</span>
+      <div className="my-5 rounded-xs border border-parchment-border bg-parchment-light/80 p-4 font-serif text-xs leading-relaxed text-ink shadow-xs">
+        <div className="flex items-center gap-2 font-cinzel text-xs font-bold uppercase tracking-wider text-oxford">
+          <BookOpen size={14} className="text-gold-dark" />
+          <span>Instructions to Candidates</span>
         </div>
-        <p className="mt-1 italic text-slate-600">
+        <p className="mt-1.5 italic text-ink-soft leading-relaxed">
           {session?.descriptionMd || 'Read each question carefully and provide your answer directly on this paper. Answers are saved automatically in real-time. Ensure you review all responses before final submission.'}
         </p>
-        <div className="mt-2 flex items-center gap-2 text-[11px] font-semibold text-pen border-t border-slate-200/80 pt-1.5">
-          <ShieldAlert size={13} className="shrink-0 text-pen" />
-          <span>Anti-Cheating Policy: Pasting content into answer fields is strictly prohibited. All responses must be typed manually.</span>
+        <div className="mt-2.5 flex items-center gap-2 text-[11px] font-medium text-crimson border-t border-parchment-border pt-2">
+          <ShieldAlert size={14} className="shrink-0 text-crimson" />
+          <span>Proctorial Regulation: Pasting content into answer fields is strictly prohibited. All responses must be entered manually by the candidate.</span>
         </div>
       </div>
     );
@@ -893,34 +936,37 @@ export default function TakeExam() {
   // End of Examination & Submission Card
   function renderEndAndSubmitCard() {
     return (
-      <div className="mt-8 border-t-2 border-slate-900/80 pt-6">
-        <div className="text-center font-serif text-xs font-bold uppercase tracking-widest text-slate-400">
+      <div className="mt-8 pt-6">
+        <div className="oxford-rule" />
+        <div className="text-center font-cinzel text-xs font-bold uppercase tracking-[0.25em] text-ink-faint">
           — END OF EXAMINATION PAPER —
         </div>
 
-        <div className="mt-5 rounded-2xl border border-white/80 bg-gradient-to-b from-white/95 to-slate-50/90 backdrop-blur-md p-6 text-center shadow-sm">
-          <p className="text-xs text-slate-700">
-            You have answered <strong className="text-slate-950 font-bold">{answeredCount}</strong> of <strong className="text-slate-950 font-bold">{questions.length}</strong> exercises.
+        <div className="mt-5 rounded-xs border border-parchment-border bg-parchment-light p-6 text-center shadow-xs">
+          <p className="font-serif text-xs text-ink-soft">
+            You have answered <strong className="text-oxford font-bold">{answeredCount}</strong> of <strong className="text-oxford font-bold">{questions.length}</strong> exercises.
           </p>
 
           {answeredCount < questions.length ? (
-            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200/80 px-3 py-1 text-[11px] text-amber-800 font-medium">
-              <AlertTriangle size={12} className="text-amber-600" />
-              <span>You still have {questions.length - answeredCount} unanswered exercise(s). Click any number in the top bar to review.</span>
+            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-sm bg-amber-50 border border-amber-200/80 px-3 py-1 font-serif text-[11px] text-amber-900">
+              <AlertTriangle size={13} className="text-amber-700" />
+              <span>You still have {questions.length - answeredCount} unanswered exercise(s). Click any exercise in the top lectern bar to review.</span>
             </div>
           ) : (
-            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-1 text-[11px] text-emerald-800 font-semibold">
-              <CheckCircle2 size={12} className="text-emerald-600" />
-              <span>All exercises have been answered! You are ready to finalize your submission.</span>
+            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-sm bg-emerald-50 border border-emerald-200 px-3 py-1 font-serif text-[11px] text-emerald-900 font-semibold">
+              <CheckCircle2 size={13} className="text-emerald-700" />
+              <span>All exercises have been answered and synchronized.</span>
             </div>
           )}
 
-          <div className="mt-4 flex justify-center">
+          <div className="mt-5">
             <button
+              type="button"
+              disabled={submitting}
               onClick={() => setShowSubmitModal(true)}
-              className="btn-primary text-xs py-2.5 px-6 font-semibold shadow-md shadow-mark/25 glass-sheen"
+              className="btn-primary py-2.5 px-7 font-cinzel text-xs font-bold uppercase tracking-wider shadow-xs"
             >
-              <Send size={14} /> Submit Final Examination Paper
+              <Send size={14} className="text-gold" /> Submit Completed Paper
             </button>
           </div>
         </div>
@@ -934,30 +980,23 @@ export default function TakeExam() {
   const progressPct = questions.length ? Math.round((answeredCount / questions.length) * 100) : 0;
 
   return (
-    <div className="fixed inset-0 z-40 overflow-y-auto bg-gradient-to-br from-slate-100 via-indigo-50/25 to-slate-200/50 pb-20 selection:bg-mark-tint selection:text-mark">
-      {/* Ambient Glass Glow Orbs */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full bg-mark/10 blur-[130px]" />
-        <div className="absolute top-1/3 -right-40 h-[600px] w-[600px] rounded-full bg-indigo-400/10 blur-[140px]" />
-        <div className="absolute -bottom-40 left-1/4 h-[500px] w-[500px] rounded-full bg-emerald-400/10 blur-[130px]" />
-      </div>
-
+    <div className="fixed inset-0 z-40 overflow-y-auto bg-paper pb-20 selection:bg-gold-tint selection:text-oxford font-sans">
       {/* Floating Anti-Paste Prohibited Warning Alert */}
       {pasteWarning && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-2xl border-2 border-pen bg-pen-tint/95 backdrop-blur-xl px-5 py-3 text-xs sm:text-sm font-bold text-pen shadow-2xl animate-bounce">
-          <ShieldAlert size={20} className="shrink-0 text-pen" />
-          <span>Pasting is strictly prohibited during the examination. Please type your answers manually.</span>
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-xs border-2 border-crimson bg-crimson-tint px-5 py-3 text-xs sm:text-sm font-bold text-crimson shadow-2xl animate-bounce">
+          <ShieldAlert size={20} className="shrink-0 text-crimson" />
+          <span>Proctorial Regulation: Pasting is strictly prohibited during the examination. Please type your answers manually.</span>
         </div>
       )}
 
       {/* =========================================================================
-          STICKY TOP EXAMINATION COCKPIT (Always visible during exam)
+          STICKY TOP LECTERN COCKPIT (Warm parchment surface with Oxford Navy trim)
          ========================================================================= */}
-      <div className="sticky top-0 z-30 border-b border-white/60 bg-white/80 backdrop-blur-2xl shadow-glass transition-all">
-        {/* Dynamic Exam Progress Bar */}
-        <div className="h-1 w-full bg-slate-200/50 overflow-hidden">
+      <div className="lectern-dock transition-all">
+        {/* Dynamic Exam Progress Bar in Oxford Navy & Antique Gold */}
+        <div className="h-1 w-full bg-parchment-border overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-mark via-indigo-500 to-emerald-500 transition-all duration-300"
+            className="h-full bg-gradient-to-r from-oxford via-gold to-ok transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -967,19 +1006,19 @@ export default function TakeExam() {
           <div className="flex items-center gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-serif font-bold text-ink text-sm sm:text-base">
+                <span className="font-serif font-bold text-oxford text-sm sm:text-base">
                   {session?.examTitle}
                 </span>
-                <span className="hidden sm:inline text-xs text-ink-soft">
+                <span className="hidden sm:inline font-serif text-xs text-ink-soft">
                   • {candidateName}
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-[11px] mt-0.5">
-                <span className={saveStatus === 'saving' ? 'inline-flex items-center gap-1.5 text-amber-600 font-medium' : 'inline-flex items-center gap-1.5 text-ok font-medium'}>
-                  <span className={`h-1.5 w-1.5 rounded-full ${saveStatus === 'saving' ? 'bg-amber-500 animate-ping' : 'bg-emerald-500'}`} />
+              <div className="flex items-center gap-2 text-[11px] mt-0.5 font-serif">
+                <span className={saveStatus === 'saving' ? 'inline-flex items-center gap-1.5 text-amber-700 font-medium' : 'inline-flex items-center gap-1.5 text-ok font-medium'}>
+                  <span className={`h-1.5 w-1.5 rounded-full ${saveStatus === 'saving' ? 'bg-amber-600 animate-ping' : 'bg-emerald-600'}`} />
                   {saveStatus === 'saving' ? 'Saving answers…' : 'Synced & Protected'}
                 </span>
-                <span className="text-slate-300">•</span>
+                <span className="text-parchment-border">•</span>
                 <span className="text-ink-soft font-mono">
                   {answeredCount}/{questions.length} answered ({progressPct}%)
                 </span>
@@ -987,26 +1026,26 @@ export default function TakeExam() {
             </div>
           </div>
 
-          {/* Center: Live Timer */}
+          {/* Center: Live Timer in Proctorial Clock Styling */}
           <div className="flex items-center gap-2">
             <div
-              className={`flex items-center gap-2 rounded-xl px-3.5 py-1.5 font-mono text-sm font-bold shadow-xs backdrop-blur-md transition-all ${
+              className={`flex items-center gap-2 rounded-xs px-3.5 py-1.5 font-mono text-sm font-bold shadow-xs transition-all ${
                 timerCritical
-                  ? 'bg-rose-500/20 text-rose-800 border border-rose-500/40 animate-pulse'
+                  ? 'bg-crimson text-white animate-pulse'
                   : timerWarning
-                  ? 'bg-amber-500/15 text-amber-900 border border-amber-500/30 font-bold'
-                  : 'bg-slate-900/90 text-white border border-white/20'
+                  ? 'bg-amber-100 text-amber-900 border border-amber-300 font-bold'
+                  : 'bg-oxford text-gold border border-oxford-dark'
               }`}
             >
-              <Clock size={15} className={timerCritical ? 'text-rose-600 animate-spin' : timerWarning ? 'text-amber-600' : 'text-slate-300'} />
+              <Clock size={15} className={timerCritical ? 'text-white animate-spin' : timerWarning ? 'text-amber-700' : 'text-gold'} />
               <span>
                 {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
               </span>
             </div>
 
             {securityWarnings > 0 && (
-              <span className="flex items-center gap-1 rounded-xl bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 text-xs font-bold text-amber-800 shadow-2xs">
-                <ShieldAlert size={13} className="text-amber-700" /> {securityWarnings}
+              <span className="flex items-center gap-1 rounded-xs bg-crimson-tint border border-crimson/30 px-2.5 py-1 text-xs font-bold text-crimson shadow-2xs font-mono">
+                <ShieldAlert size={13} className="text-crimson" /> {securityWarnings}
               </span>
             )}
           </div>
@@ -1014,13 +1053,13 @@ export default function TakeExam() {
           {/* Right: View Mode Toggle & Submit Button */}
           <div className="flex items-center gap-2.5">
             {/* View Mode Toggle */}
-            <div className="flex items-center rounded-xl border border-white/60 bg-white/70 p-0.5 shadow-2xs backdrop-blur-md">
+            <div className="flex items-center rounded-xs border border-parchment-border bg-parchment p-0.5 shadow-2xs">
               <button
                 type="button"
                 onClick={() => setPaperViewMode('single')}
-                className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`flex items-center gap-1 rounded-xs px-2.5 py-1 font-serif text-xs font-medium transition-all ${
                   paperViewMode === 'single'
-                    ? 'bg-white shadow-xs text-ink font-bold border border-slate-200/60'
+                    ? 'bg-white shadow-xs text-oxford font-bold border border-parchment-border'
                     : 'text-ink-soft hover:text-ink'
                 }`}
                 title="Continuous Paper Sheet"
@@ -1031,9 +1070,9 @@ export default function TakeExam() {
               <button
                 type="button"
                 onClick={() => setPaperViewMode('double')}
-                className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`flex items-center gap-1 rounded-xs px-2.5 py-1 font-serif text-xs font-medium transition-all ${
                   paperViewMode === 'double'
-                    ? 'bg-white shadow-xs text-ink font-bold border border-slate-200/60'
+                    ? 'bg-white shadow-xs text-oxford font-bold border border-parchment-border'
                     : 'text-ink-soft hover:text-ink'
                 }`}
                 title="Two Papers Side-by-Side"
@@ -1045,16 +1084,16 @@ export default function TakeExam() {
 
             <button
               onClick={() => setShowSubmitModal(true)}
-              className="btn-primary text-xs py-1.5 px-3.5 font-semibold shadow-md shadow-mark/20 glass-sheen"
+              className="btn-primary text-xs py-1.5 px-3.5 font-cinzel font-bold shadow-xs"
             >
-              <Send size={13} /> Submit Exam
+              <Send size={13} className="text-gold" /> Submit Paper
             </button>
           </div>
         </div>
 
-        {/* Quick Exercise Jump Dock */}
-        <div className="mx-auto max-w-[1550px] px-4 pb-2 pt-1 border-t border-slate-100/80 flex items-center justify-between gap-3 overflow-x-auto">
-          <div className="flex items-center gap-1.5 shrink-0 text-xs font-bold text-slate-500 uppercase tracking-wider">
+        {/* Quick Exercise Jump Dock (Roman Numerals) */}
+        <div className="mx-auto max-w-[1550px] px-4 pb-2 pt-1 border-t border-parchment-border/70 flex items-center justify-between gap-3 overflow-x-auto">
+          <div className="flex items-center gap-1.5 shrink-0 text-xs font-cinzel font-bold text-oxford uppercase tracking-wider">
             <span>Exercises:</span>
           </div>
 
@@ -1062,35 +1101,36 @@ export default function TakeExam() {
             {questions.map((q, idx) => {
               const isAnswered = !!answers[q.questionVersionId];
               const isCurrent = idx === activeExerciseIdx;
+              const roman = toRoman(idx + 1);
 
               return (
                 <button
                   key={q.questionVersionId}
                   onClick={() => jumpToExercise(idx)}
-                  className={`flex h-7 min-w-7 px-2 items-center justify-center rounded-lg text-xs font-medium transition-all duration-150 active:scale-95 ${
+                  className={`flex h-7 min-w-7 px-2 items-center justify-center rounded-xs font-serif text-xs font-medium transition-all duration-150 active:scale-95 ${
                     isCurrent
-                      ? 'bg-mark text-white font-bold shadow-sm shadow-mark/30 ring-2 ring-mark/30 scale-105'
+                      ? 'bg-oxford text-gold font-bold shadow-xs ring-1 ring-gold scale-105'
                       : isAnswered
-                      ? 'bg-emerald-500/15 text-emerald-800 font-bold border border-emerald-500/30 hover:bg-emerald-500/25'
-                      : 'bg-white/80 text-slate-600 hover:bg-white border border-slate-200/80 hover:border-mark/30 shadow-2xs'
+                      ? 'bg-emerald-50 text-emerald-900 font-bold border border-emerald-300 hover:bg-emerald-100'
+                      : 'bg-white text-ink-soft hover:bg-parchment-light border border-parchment-border hover:border-oxford/40 shadow-2xs'
                   }`}
-                  title={`Exercise ${idx + 1}: ${isAnswered ? 'Answered ✓' : 'Pending'}`}
+                  title={`Exercise ${roman}: ${isAnswered ? 'Answered ✓' : 'Pending'}`}
                 >
-                  {idx + 1}
+                  {roman}
                   {isAnswered && <span className="ms-0.5 text-[9px] text-emerald-700">✓</span>}
                 </button>
               );
             })}
           </div>
 
-          <div className="text-[11px] text-slate-500 shrink-0 font-mono hidden md:block">
+          <div className="text-[11px] text-ink-soft shrink-0 font-serif hidden md:block">
             {answeredCount} of {questions.length} completed
           </div>
         </div>
       </div>
 
       {/* =========================================================================
-          MAIN EXAMINATION PAPER DISPLAY
+          MAIN EXAMINATION PAPER DISPLAY (Academic Sheet Parchment)
          ========================================================================= */}
       <div className="mt-6">
         {/* TWO PAPERS VIEW */}
@@ -1098,7 +1138,7 @@ export default function TakeExam() {
           <div className="mx-auto max-w-[1550px] px-3 sm:px-6">
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
               {/* SHEET 1 */}
-              <div className="relative rounded-2xl border border-white/90 bg-white/95 backdrop-blur-xl p-6 sm:p-9 shadow-sheet ring-1 ring-slate-900/5">
+              <div className="academic-sheet p-6 sm:p-9">
                 {renderStudentAcademicHeader()}
                 {renderStudentInstructions()}
 
@@ -1106,23 +1146,23 @@ export default function TakeExam() {
                   {sheet1Questions.map((q, subIdx) => renderStudentExercise(q, subIdx))}
                 </div>
 
-                <div className="mt-6 border-t border-slate-200/80 pt-3 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                <div className="mt-8 border-t border-parchment-border pt-3 flex items-center justify-between text-[11px] text-ink-faint font-serif italic">
                   <span>Page 1 of 2</span>
                   <span>(Turn Over — Continued on Sheet 2 →)</span>
                 </div>
               </div>
 
               {/* SHEET 2 */}
-              <div className="relative rounded-2xl border border-white/90 bg-white/95 backdrop-blur-xl p-6 sm:p-9 shadow-sheet ring-1 ring-slate-900/5">
+              <div className="academic-sheet p-6 sm:p-9">
                 {/* Sheet 2 Continuation Header */}
-                <div className="border-b-2 border-slate-900/80 pb-3 text-center">
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                <div className="border-b border-oxford pb-3 text-center">
+                  <div className="font-cinzel text-[10px] font-bold uppercase tracking-widest text-oxford">
                     Department of Academic Studies
                   </div>
-                  <div className="mt-0.5 text-lg font-bold uppercase tracking-tight text-slate-800 font-serif">
+                  <div className="mt-0.5 text-lg font-serif font-bold uppercase tracking-tight text-oxford">
                     {session?.examTitle || 'Examination'} — Continuation Sheet
                   </div>
-                  <div className="mt-1 text-[11px] text-slate-500 font-mono flex items-center justify-center gap-3">
+                  <div className="mt-1 font-serif text-[11px] text-ink-soft flex items-center justify-center gap-3">
                     <span>Candidate: <strong>{candidateName}</strong></span>
                     <span>•</span>
                     <span>Page 2 of 2</span>
@@ -1135,7 +1175,7 @@ export default function TakeExam() {
 
                 {renderEndAndSubmitCard()}
 
-                <div className="mt-6 border-t border-slate-200/80 pt-3 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                <div className="mt-8 border-t border-parchment-border pt-3 flex items-center justify-between text-[11px] text-ink-faint font-serif italic">
                   <span>Page 2 of 2</span>
                   <span>End of Paper</span>
                 </div>
@@ -1147,7 +1187,7 @@ export default function TakeExam() {
         {/* SINGLE CONTINUOUS PAPER VIEW */}
         {paperViewMode === 'single' && (
           <div className="mx-auto max-w-4xl px-3 sm:px-6">
-            <div className="relative rounded-2xl border border-white/90 bg-white/95 backdrop-blur-xl p-6 sm:p-9 shadow-sheet ring-1 ring-slate-900/5">
+            <div className="academic-sheet p-6 sm:p-9">
               {renderStudentAcademicHeader()}
               {renderStudentInstructions()}
 
@@ -1157,7 +1197,7 @@ export default function TakeExam() {
 
               {renderEndAndSubmitCard()}
 
-              <div className="mt-6 border-t border-slate-200/80 pt-3 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+              <div className="mt-8 border-t border-parchment-border pt-3 flex items-center justify-between text-[11px] text-ink-faint font-serif italic">
                 <span>Academic Examination Paper</span>
                 <span>Total Exercises: {questions.length}</span>
               </div>
