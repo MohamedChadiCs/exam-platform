@@ -432,6 +432,19 @@ examsRouter.post('/:id/archive', async (req, res) => {
   res.json({ success: true, data: rows[0] });
 });
 
+examsRouter.delete('/:id', async (req, res) => {
+  const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+  const { rows } = await query(
+    `UPDATE exams SET status = 'ARCHIVED', updated_at = now()
+      WHERE id = $1 AND (owner_id = $2 OR $3 = 'ADMIN') AND status != 'ARCHIVED'
+      RETURNING *`,
+    [id, req.auth.user.id, req.auth.user.role]
+  );
+  if (!rows[0]) throw AppError.badRequest('Exam not found or already archived');
+  await audit({ actorId: req.auth.user.id, action: 'EXAM_ARCHIVED', entityType: 'exam', entityId: id, ip: req.ip });
+  res.json({ success: true, data: rows[0] });
+});
+
 examsRouter.post('/:id/unarchive', async (req, res) => {
   const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
   const { rows } = await query(

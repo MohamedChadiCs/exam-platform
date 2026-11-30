@@ -56,11 +56,13 @@ export function ConfirmProvider({ children }) {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-100 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs animate-in fade-in duration-150"
+          style={{ zIndex: 9999 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           onClick={() => handleClose(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-150"
+            className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-2xl"
+            style={{ position: 'relative', zIndex: 10000 }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -106,7 +108,6 @@ export function ConfirmProvider({ children }) {
             <div className="mt-6 flex items-center justify-end gap-2.5 pt-3 border-t border-line/60">
               <button
                 type="button"
-                autoFocus
                 onClick={() => handleClose(false)}
                 className="btn-quiet text-xs font-semibold px-4 py-2"
               >
@@ -114,6 +115,7 @@ export function ConfirmProvider({ children }) {
               </button>
               <button
                 type="button"
+                autoFocus
                 onClick={() => handleClose(true)}
                 className={`text-xs font-semibold px-4 py-2 ${
                   dialog.variant === 'danger'

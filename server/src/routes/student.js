@@ -53,9 +53,9 @@ function sanitizeConfigForStudent(typeCode, config) {
   if (typeCode === 'FILL_BLANK') {
     const blanks = Array.isArray(config.blanks)
       ? config.blanks.map((b, idx) => ({
-          id: b.id || String(idx + 1),
-          placeholder: b.placeholder || `Blank ${idx + 1}`,
-        }))
+        id: b.id || String(idx + 1),
+        placeholder: b.placeholder || `Blank ${idx + 1}`,
+      }))
       : [];
     return { blanks, template: config.template || null };
   }
@@ -433,20 +433,20 @@ studentRouter.get('/sessions/:id', requireApprovedStudent, async (req, res) => {
     const configAtts = Array.isArray(q.config?.attachments) ? q.config.attachments : [];
     const mergedAtts = qAtts.length > 0
       ? qAtts.map((a) => {
-          const cfg = configAtts.find((c) => c.id === a.id || c.filename === a.filename) || {};
-          const mime = a.mime_type || 'image/jpeg';
-          const base64Data = a.data_base64
-            ? `data:${mime};base64,${a.data_base64}`
-            : (cfg.dataBase64 || null);
-          return {
-            ...a,
-            url: `/api/v1/uploads/${a.id}`,
-            dataBase64: base64Data,
-            displayWidth: cfg.displayWidth || '100%',
-            displayAlign: cfg.displayAlign || 'center',
-            caption: cfg.caption || '',
-          };
-        })
+        const cfg = configAtts.find((c) => c.id === a.id || c.filename === a.filename) || {};
+        const mime = a.mime_type || 'image/jpeg';
+        const base64Data = a.data_base64
+          ? `data:${mime};base64,${a.data_base64}`
+          : (cfg.dataBase64 || null);
+        return {
+          ...a,
+          url: `/api/v1/uploads/${a.id}`,
+          dataBase64: base64Data,
+          displayWidth: cfg.displayWidth || '100%',
+          displayAlign: cfg.displayAlign || 'center',
+          caption: cfg.caption || '',
+        };
+      })
       : configAtts;
 
     return {

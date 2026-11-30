@@ -231,7 +231,16 @@
     "showingCount": "Showing {{count}} of {{total}} exams",
     "noMatching": "No exams match your selected filters.",
     "publishTitle": "Publish Exam",
-    "closeTitle": "Close Exam"
+    "closeTitle": "Close Exam",
+    "archive": "Archive",
+    "archiveTitle": "Archive Exam",
+    "archiveConfirm": "Archive this exam? It will be moved out of your active exams list and can be restored anytime from the Archived tab.",
+    "archivedSuccess": "Exam archived successfully. It has been moved to the Archived tab.",
+    "restore": "Restore",
+    "restoreTitle": "Restore Exam",
+    "restoreConfirm": "Restore this archived exam back to your active list?",
+    "unarchivedSuccess": "Exam restored successfully.",
+    "archiveExam": "Archive Exam"
   },
   "submissions": {
     "publishAll": "Publish Results to Students",

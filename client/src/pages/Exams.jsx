@@ -15,6 +15,7 @@ export default function Exams() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [exportingExamId, setExportingExamId] = useState(null);
   const [exportExamData, setExportExamData] = useState(null);
 
@@ -132,6 +133,8 @@ export default function Exams() {
     if (!ok) return;
     try {
       await api.post(`/exams/${id}/publish`);
+      setSuccessMsg(t('exams.publishSuccess', 'Exam published successfully.'));
+      setError('');
       loadData();
     } catch (err) {
       setError(err.message);
@@ -148,6 +151,8 @@ export default function Exams() {
     if (!ok) return;
     try {
       await api.post(`/exams/${id}/close`);
+      setSuccessMsg(t('exams.closeSuccess', 'Exam closed successfully.'));
+      setError('');
       loadData();
     } catch (err) {
       setError(err.message);
@@ -164,6 +169,8 @@ export default function Exams() {
     if (!ok) return;
     try {
       await api.post(`/exams/${id}/archive`);
+      setSuccessMsg(t('exams.archivedSuccess', 'Exam archived successfully. It has been moved to the Archived tab.'));
+      setError('');
       loadData();
     } catch (err) {
       setError(err.message);
@@ -171,8 +178,17 @@ export default function Exams() {
   }
 
   async function handleUnarchive(id) {
+    const ok = await confirm({
+      title: t('exams.restoreTitle', 'Restore Exam'),
+      message: t('exams.restoreConfirm', 'Restore this archived exam back to your active list?'),
+      confirmLabel: t('exams.restore', 'Restore'),
+      variant: 'primary',
+    });
+    if (!ok) return;
     try {
       await api.post(`/exams/${id}/unarchive`);
+      setSuccessMsg(t('exams.unarchivedSuccess', 'Exam restored successfully.'));
+      setError('');
       loadData();
     } catch (err) {
       setError(err.message);
@@ -295,6 +311,13 @@ export default function Exams() {
       </div>
 
       {error && <div className="mt-4"><Alert variant="danger">{error}</Alert></div>}
+      {successMsg && (
+        <div className="mt-4">
+          <Alert variant="success" onClose={() => setSuccessMsg('')}>
+            {successMsg}
+          </Alert>
+        </div>
+      )}
 
       {/* Filters Toolbar */}
       <div className="mt-6 flex flex-col gap-3 rounded-xl border border-line bg-white p-4 shadow-sm">
@@ -338,25 +361,32 @@ export default function Exams() {
 
         {/* Status Tabs and Result Counter */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line/60">
-          <div className="flex flex-wrap items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1.5">
             {[
-              { id: 'ALL', label: t('exams.statusAll', 'All Statuses') },
-              { id: 'DRAFT', label: t('exams.statusDraft', 'Draft') },
-              { id: 'PUBLISHED', label: t('exams.statusPublished', 'Published') },
-              { id: 'CLOSED', label: t('exams.statusClosed', 'Closed') },
-              { id: 'ARCHIVED', label: t('exams.statusArchived', 'Archived') },
+              { id: 'ALL', label: t('exams.statusAll', 'Active Exams'), count: exams.filter((e) => e.status !== 'ARCHIVED').length },
+              { id: 'DRAFT', label: t('exams.statusDraft', 'Draft'), count: exams.filter((e) => e.status === 'DRAFT').length },
+              { id: 'PUBLISHED', label: t('exams.statusPublished', 'Published'), count: exams.filter((e) => e.status === 'PUBLISHED').length },
+              { id: 'CLOSED', label: t('exams.statusClosed', 'Closed'), count: exams.filter((e) => e.status === 'CLOSED').length },
+              { id: 'ARCHIVED', label: t('exams.statusArchived', 'Archived'), count: exams.filter((e) => e.status === 'ARCHIVED').length },
             ].map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition ${
+                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
                   statusFilter === tab.id
                     ? 'bg-mark text-white shadow-sm'
                     : 'bg-paper text-ink-soft hover:text-ink hover:bg-slate-100'
                 }`}
               >
-                {tab.label}
+                <span>{tab.label}</span>
+                <span className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                  statusFilter === tab.id
+                    ? 'bg-white/25 text-white'
+                    : 'bg-slate-200/90 text-ink-soft'
+                }`}>
+                  {tab.count}
+                </span>
               </button>
             ))}
           </div>
@@ -365,7 +395,11 @@ export default function Exams() {
             <span>
               {t('exams.showingCount', 'Showing {{count}} of {{total}} exams', {
                 count: filteredExams.length,
-                total: exams.length,
+                total: statusFilter === 'ARCHIVED'
+                  ? exams.filter((e) => e.status === 'ARCHIVED').length
+                  : statusFilter === 'ALL'
+                  ? exams.filter((e) => e.status !== 'ARCHIVED').length
+                  : exams.filter((e) => e.status === statusFilter).length,
               })}
             </span>
             {(search || courseFilter || statusFilter !== 'ALL') && (

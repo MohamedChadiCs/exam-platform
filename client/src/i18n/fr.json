@@ -231,7 +231,16 @@
     "showingCount": "Affichage de {{count}} sur {{total}} examens",
     "noMatching": "Aucun examen ne correspond à vos filtres.",
     "publishTitle": "Publier l'examen",
-    "closeTitle": "Clôturer l'examen"
+    "closeTitle": "Clôturer l'examen",
+    "archive": "Archiver",
+    "archiveTitle": "Archiver l'examen",
+    "archiveConfirm": "Archiver cet examen ? Il sera déplacé hors de votre liste active et pourra être restauré à tout moment depuis l'onglet Archivés.",
+    "archivedSuccess": "Examen archivé avec succès. Il a été déplacé dans l'onglet Archivés.",
+    "restore": "Restaurer",
+    "restoreTitle": "Restaurer l'examen",
+    "restoreConfirm": "Restaurer cet examen archivé vers votre liste active ?",
+    "unarchivedSuccess": "Examen restauré avec succès.",
+    "archiveExam": "Archiver l'examen"
   },
   "submissions": {
     "publishAll": "Publier les résultats aux étudiants",

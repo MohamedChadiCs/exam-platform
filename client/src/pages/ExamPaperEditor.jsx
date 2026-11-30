@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft, Plus, Trash2, ArrowUp, ArrowDown, Save, Send, Settings,
   CheckCircle2, Clock, Award, BookOpen, Library, HelpCircle, FileText, Tag, FolderPlus, FileDown,
-  Paperclip, Image, Music, Video, Upload, AlignLeft, AlignCenter, AlignRight, GripVertical, Maximize2, Minimize2
+  Paperclip, Image, Music, Video, Upload, AlignLeft, AlignCenter, AlignRight, GripVertical, Maximize2, Minimize2, Archive
 } from 'lucide-react';
 import { api, resolveMediaUrl } from '../lib/api';
 import { exportExamPaperToPdf, sanitizeFilename } from '../lib/exportUtils';
 import ExportModal from '../components/ExportModal';
 import Alert from '../components/Alert';
 import CodeMorph from '../components/CodeMorph';
+import { useConfirm } from '../lib/ConfirmContext';
 
 function getMatchingCategoryIds(selectedId, catList) {
   if (!selectedId) return null;
@@ -32,6 +33,7 @@ export default function ExamPaperEditor() {
   const { id } = useParams(); // If id exists, edit mode; otherwise, new exam
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const confirm = useConfirm();
 
   const [courses, setCourses] = useState([]);
   const [bankQuestions, setBankQuestions] = useState([]);
@@ -565,6 +567,23 @@ export default function ExamPaperEditor() {
     }
   }
 
+  async function handleArchiveExam() {
+    if (!id) return;
+    const ok = await confirm({
+      title: t('exams.archiveTitle', 'Archive Exam'),
+      message: t('exams.archiveConfirm', 'Archive this exam? It will be moved out of your active exams list and can be restored anytime from the Archived tab.'),
+      confirmLabel: t('exams.archive', 'Archive'),
+      variant: 'danger',
+    });
+    if (!ok) return;
+    try {
+      await api.post(`/exams/${id}/archive`);
+      navigate('/app/exams');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   if (loading) {
     return <div className="py-12 text-center text-sm text-ink-soft">{t('common.loading')}</div>;
   }
@@ -651,6 +670,17 @@ export default function ExamPaperEditor() {
             >
               <Send size={14} /> Publish Exam
             </button>
+
+            {id && (
+              <button
+                type="button"
+                onClick={handleArchiveExam}
+                className="btn-quiet text-xs py-1.5 px-3 text-ink-soft hover:text-crimson"
+                title={t('exams.archive', 'Archive Exam')}
+              >
+                <Archive size={14} /> {t('exams.archive', 'Archive')}
+              </button>
+            )}
           </div>
         </div>
       </div>
