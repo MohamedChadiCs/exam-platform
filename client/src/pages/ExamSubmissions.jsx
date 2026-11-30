@@ -210,18 +210,23 @@ export default function ExamSubmissions() {
 
       {/* Review & Grading Drawer / Modal */}
       {sessionDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-lg border border-line bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-line pb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-md p-4 animate-in fade-in">
+          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-white/80 bg-white/95 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl animate-in zoom-in-95">
+            <div className="flex items-center justify-between border-b border-line/80 pb-4">
               <div>
-                <h2 className="text-lg font-semibold">
+                <h2 className="text-xl font-bold font-serif text-ink">
                   {sessionDetail.session.first_name} {sessionDetail.session.last_name} ({sessionDetail.session.matricule})
                 </h2>
-                <div className="mt-1 text-xs text-ink-soft">
-                  Total Score: <span className="font-bold text-ink">{sessionDetail.session.total_score}</span> / {exam?.max_score} pts • {sessionDetail.session.percentage}%
+                <div className="mt-1 flex items-center gap-2 text-xs text-ink-soft">
+                  <span className="glass-pill">
+                    Total Score: <strong className="font-bold text-ink">{sessionDetail.session.total_score}</strong> / {exam?.max_score} pts
+                  </span>
+                  <span className="glass-pill">
+                    Grade: <strong className="font-bold text-ink">{sessionDetail.session.percentage}%</strong>
+                  </span>
                 </div>
               </div>
-              <button onClick={() => setSessionDetail(null)} className="btn-quiet text-xs">
+              <button onClick={() => setSessionDetail(null)} className="btn-quiet text-xs rounded-xl">
                 Close
               </button>
             </div>
@@ -230,9 +235,9 @@ export default function ExamSubmissions() {
             {sessionDetail.securityEvents.length > 0 && (() => {
               const hasFsExit = sessionDetail.securityEvents.some((e) => e.event_type === 'FULLSCREEN_EXIT');
               return (
-                <div className={`mt-4 rounded-md border p-3 ${hasFsExit ? 'border-red-300 bg-red-50' : 'border-amber-200 bg-amber-50'}`}>
-                  <div className={`flex items-center gap-1.5 font-semibold text-xs ${hasFsExit ? 'text-red-800' : 'text-amber-800'}`}>
-                    <ShieldAlert size={14} />
+                <div className={`mt-4 rounded-xl border backdrop-blur-xs p-3.5 shadow-2xs ${hasFsExit ? 'border-red-300 bg-red-50/80 text-red-900' : 'border-amber-200 bg-amber-50/80 text-amber-900'}`}>
+                  <div className={`flex items-center gap-2 font-bold text-xs ${hasFsExit ? 'text-red-800' : 'text-amber-800'}`}>
+                    <ShieldAlert size={16} />
                     {hasFsExit
                       ? `Fullscreen Exit Violation — Examination Auto-Submitted (${sessionDetail.securityEvents.length} events)`
                       : `Integrity Events Recorded (${sessionDetail.securityEvents.length})`}
@@ -251,7 +256,7 @@ export default function ExamSubmissions() {
             {/* Questions & Grading */}
             <div className="mt-6 space-y-6">
               {sessionDetail.questions.map((q, idx) => (
-                <div key={q.question_version_id} className="rounded-lg border border-line p-4">
+                <div key={q.question_version_id} className="rounded-2xl border border-white/80 bg-slate-50/70 backdrop-blur-md p-5 shadow-xs hover:border-mark/30 hover:bg-white transition-all">
                   <div className="flex items-start justify-between">
                     <div>
                       <span className="text-xs font-semibold text-mark">

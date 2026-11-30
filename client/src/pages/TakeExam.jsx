@@ -328,27 +328,30 @@ export default function TakeExam() {
   if (terminatedReason || (session && session.status !== 'IN_PROGRESS')) {
     const isViolation = terminatedReason === 'FULLSCREEN_EXIT';
     return (
-      <div className="mx-auto max-w-lg py-16 px-4">
-        <div className={`rounded-xl border-2 p-8 text-center shadow-lg bg-white ${isViolation ? 'border-red-300' : 'border-slate-300'}`}>
-          <div className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${isViolation ? 'bg-red-100 text-red-600' : 'bg-slate-100 text-slate-600'}`}>
-            {isViolation ? <ShieldAlert size={28} /> : <Lock size={28} />}
+      <div className="relative min-h-screen flex items-center justify-center py-16 px-4 bg-gradient-to-br from-slate-100 via-indigo-50/30 to-slate-200/60">
+        <div className="pointer-events-none fixed inset-0 overflow-hidden">
+          <div className="absolute top-1/4 left-1/3 h-96 w-96 rounded-full bg-pen/10 blur-[120px]" />
+        </div>
+        <div className={`relative max-w-lg w-full rounded-2xl border backdrop-blur-2xl p-8 sm:p-10 text-center shadow-glass-lg ${isViolation ? 'border-red-300/80 bg-white/90 shadow-red-500/10' : 'border-white/80 bg-white/85 shadow-slate-900/5'}`}>
+          <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl shadow-inner ${isViolation ? 'bg-red-50 text-red-600 border border-red-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}`}>
+            {isViolation ? <ShieldAlert size={32} /> : <Lock size={32} />}
           </div>
-          <h1 className="mt-4 text-xl font-bold text-slate-900">
+          <h1 className="mt-5 text-xl font-bold tracking-tight text-slate-900 font-serif">
             {isViolation ? 'Examination Auto-Submitted & Locked' : 'Examination Session Closed'}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          <p className="mt-3 text-sm leading-relaxed text-slate-600">
             {isViolation
               ? 'You exited fullscreen mode during the examination. Your current answers have been automatically submitted, your session is permanently locked, and this violation has been reported to your teacher.'
               : 'This examination session has already been submitted and is locked. You can no longer view or modify answers.'}
           </p>
-          <div className="mt-6 flex justify-center gap-3">
+          <div className="mt-7 flex justify-center gap-3">
             <button
               type="button"
               onClick={async () => {
                 if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
                 navigate('/app/exams/take');
               }}
-              className="btn-primary text-xs"
+              className="btn-primary text-xs py-2.5 px-6 font-semibold shadow-md shadow-mark/25"
             >
               Return to My Examinations
             </button>
@@ -361,27 +364,35 @@ export default function TakeExam() {
   // Fullscreen Gate before viewing/answering exam paper
   if (!isFullscreen) {
     return (
-      <div className="mx-auto max-w-lg py-16 px-4">
-        <div className="rounded-xl border border-slate-300 bg-white p-8 text-center shadow-xl">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-mark-tint text-mark">
-            <Maximize2 size={26} />
+      <div className="relative min-h-screen flex items-center justify-center py-16 px-4 bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-200/50">
+        <div className="pointer-events-none fixed inset-0 overflow-hidden">
+          <div className="absolute -top-32 -left-32 h-[500px] w-[500px] rounded-full bg-mark/15 blur-[140px]" />
+          <div className="absolute -bottom-32 -right-32 h-[500px] w-[500px] rounded-full bg-indigo-400/15 blur-[140px]" />
+        </div>
+        <div className="relative max-w-lg w-full rounded-2xl border border-white/80 bg-white/85 backdrop-blur-2xl p-8 sm:p-10 text-center shadow-glass-lg">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-mark-tint/80 border border-mark/20 text-mark shadow-sm shadow-mark/20">
+            <Maximize2 size={30} />
           </div>
-          <h1 className="mt-4 text-xl font-bold text-slate-900 font-serif">
+          <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-900 font-serif">
             {session?.examTitle || 'Examination Fullscreen Mode'}
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            This examination must be taken in <strong>fullscreen mode</strong>.
+          <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+            This examination must be completed in <strong>fullscreen proctoring mode</strong>.
           </p>
-          <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-left text-xs leading-relaxed text-amber-900">
-            <strong>Important Rule:</strong> Once you enter fullscreen mode, exiting it (e.g. pressing <kbd className="rounded border border-amber-400 bg-white px-1 py-0.5 font-mono text-[10px]">Esc</kbd> or leaving fullscreen) will <strong>immediately auto-submit your exam</strong>, lock your session, and report the incident to your teacher.
+          <div className="mt-5 rounded-xl border border-amber-300/70 bg-amber-50/70 backdrop-blur-sm p-4 text-left text-xs leading-relaxed text-amber-900 shadow-2xs">
+            <div className="flex items-center gap-2 font-bold text-amber-950 mb-1">
+              <ShieldAlert size={15} className="text-amber-700 shrink-0" />
+              <span>Strict Anti-Cheating Protocol</span>
+            </div>
+            Once you enter fullscreen mode, exiting or switching tabs (e.g. pressing <kbd className="rounded border border-amber-400/80 bg-white/90 px-1.5 py-0.5 font-mono text-[10px] shadow-2xs">Esc</kbd> or leaving fullscreen) will <strong>immediately auto-submit your exam</strong>, lock your session, and report an integrity violation to your professor.
           </div>
-          <div className="mt-6">
+          <div className="mt-7">
             <button
               type="button"
               onClick={enterFullscreen}
-              className="btn-primary w-full justify-center py-3 text-sm font-semibold shadow-sm"
+              className="btn-primary w-full justify-center py-3.5 text-sm font-semibold shadow-lg shadow-mark/25 glass-sheen"
             >
-              <Maximize2 size={16} /> Enter Fullscreen &amp; View Exam Paper
+              <Maximize2 size={17} /> Enter Fullscreen &amp; Begin Exam
             </button>
           </div>
         </div>
@@ -552,10 +563,10 @@ export default function TakeExam() {
         )}
 
         {/* Question Answering Area on Paper */}
-        <div className="mt-3">
-          {/* MCQ / True-False: Formal Academic Radio/Checkbox options */}
+        <div className="mt-3.5">
+          {/* MCQ / True-False: Interactive Frosted Choice Cards */}
           {(q.typeCode === 'MCQ_SINGLE' || q.typeCode === 'MCQ_MULTI' || q.typeCode === 'TRUE_FALSE') ? (
-            <div className="space-y-1.5">
+            <div className="space-y-2 mt-2">
               {(q.options || []).map((opt, oIdx) => {
                 const isMulti = q.typeCode === 'MCQ_MULTI';
                 const ans = answers[q.questionVersionId];
@@ -566,31 +577,33 @@ export default function TakeExam() {
                 const letter = String.fromCharCode(65 + oIdx);
 
                 return (
-                  <label
+                  <div
                     key={opt.id || oIdx}
                     onClick={() => handleSelectOption(q.questionVersionId, opt.id, isMulti)}
-                    className={`flex cursor-pointer items-center gap-3 rounded border px-3 py-2 text-xs transition-colors ${
+                    className={`group/opt relative flex cursor-pointer items-center gap-3.5 rounded-xl border p-3 text-xs transition-all duration-200 select-none ${
                       isSelected
-                        ? 'border-emerald-600 bg-emerald-50/80 text-slate-900 font-medium shadow-xs'
-                        : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                        ? 'border-mark bg-mark-tint/40 shadow-sm shadow-mark/10 text-ink ring-2 ring-mark/25'
+                        : 'border-slate-200/90 bg-white/70 hover:bg-white hover:border-mark/40 hover:shadow-xs text-slate-700'
                     }`}
                   >
                     <span
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold transition-all ${
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all duration-200 ${
                         isSelected
-                          ? 'border-emerald-600 bg-emerald-600 text-white'
-                          : 'border-slate-300 bg-white text-slate-500'
+                          ? 'bg-mark text-white shadow-sm shadow-mark/30 scale-105'
+                          : 'border border-slate-300 bg-white text-slate-600 group-hover/opt:border-mark/40 group-hover/opt:text-mark'
                       }`}
                     >
                       {letter}
                     </span>
-                    <span className="flex-1 leading-snug">{opt.body_md || opt.bodyMd}</span>
-                    {isSelected && (
-                      <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider shrink-0">
-                        Selected
+                    <span className="flex-1 leading-relaxed font-normal">{opt.body_md || opt.bodyMd}</span>
+                    {isSelected ? (
+                      <span className="flex items-center gap-1 rounded-full bg-mark/10 px-2.5 py-0.5 text-[10px] font-bold text-mark tracking-wide shrink-0">
+                        <CheckCircle2 size={11} /> Selected
                       </span>
+                    ) : (
+                      <span className="h-4 w-4 rounded-full border border-slate-300/80 group-hover/opt:border-mark/30 shrink-0 transition-colors" />
                     )}
-                  </label>
+                  </div>
                 );
               })}
             </div>
@@ -819,39 +832,39 @@ export default function TakeExam() {
   // Academic Header Banner for Student Paper (matches ExamPaperEditor layout)
   function renderStudentAcademicHeader() {
     return (
-      <div className="border-b border-slate-900 pb-3 text-center">
+      <div className="border-b-2 border-slate-900/80 pb-4 text-center">
         <div className="text-[11px] font-bold uppercase tracking-widest text-slate-500">
           Department of {session?.departmentName || 'Academic Studies'}
         </div>
         {(session?.courseCode || session?.courseName) && (
-          <div className="mt-1 flex items-center justify-center gap-1.5 text-xs">
-            <span className="text-[11px] font-semibold uppercase text-slate-500">Course:</span>
+          <div className="mt-1 flex items-center justify-center gap-2 text-xs">
+            <span className="text-[11px] font-semibold uppercase text-slate-400">Course:</span>
             <span className="font-bold text-slate-800">
               {[session?.courseCode, session?.courseName].filter(Boolean).join(' — ')}
             </span>
           </div>
         )}
-        <h1 className="mt-1 text-xl sm:text-2xl font-black uppercase tracking-tight text-slate-900 font-serif">
+        <h1 className="mt-1.5 text-2xl sm:text-3xl font-black uppercase tracking-tight text-slate-900 font-serif">
           {session?.examTitle || 'Official Examination'}
         </h1>
 
         {/* Exam Meta Strip on Paper */}
-        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-4 border-t border-slate-200 pt-2 text-[11px] text-slate-600">
-          <div className="flex items-center gap-1">
+        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5 border-t border-slate-200/80 pt-3 text-xs text-slate-600">
+          <div className="glass-pill">
             <Clock size={12} className="text-slate-500" />
-            <span>Duration: <strong>{session?.durationMinutes || 60} min</strong></span>
+            <span>Duration: <strong className="text-slate-800">{session?.durationMinutes || 60} min</strong></span>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="glass-pill">
             <Award size={12} className="text-slate-500" />
-            <span>Total Score: <strong>{totalPoints} Points</strong></span>
+            <span>Total Points: <strong className="text-slate-800">{totalPoints} pts</strong></span>
           </div>
           {session?.passingScore != null && (
-            <div>
-              <span>Pass: <strong>{session.passingScore} Pts</strong></span>
+            <div className="glass-pill">
+              <span>Pass Grade: <strong className="text-slate-800">{session.passingScore} pts</strong></span>
             </div>
           )}
-          <div>
-            <span>Candidate: <strong className="text-slate-800">{candidateName}</strong></span>
+          <div className="glass-pill bg-mark-tint/40 border-mark/20 text-mark">
+            <span>Candidate: <strong className="font-bold">{candidateName}</strong></span>
           </div>
         </div>
       </div>
@@ -861,13 +874,16 @@ export default function TakeExam() {
   // Instructions to Candidates
   function renderStudentInstructions() {
     return (
-      <div className="my-3 rounded border border-slate-300 bg-slate-50/70 p-2.5 text-xs leading-relaxed text-slate-700">
-        <span className="font-bold uppercase tracking-wider text-slate-900 text-[11px]">Instructions to Candidates:</span>
-        <p className="mt-0.5 italic text-slate-600">
+      <div className="my-4 rounded-xl border border-slate-200/80 bg-slate-50/70 backdrop-blur-xs p-3.5 text-xs leading-relaxed text-slate-700 shadow-2xs">
+        <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-slate-900 text-[11px]">
+          <BookOpen size={13} className="text-mark" />
+          <span>Instructions to Candidates:</span>
+        </div>
+        <p className="mt-1 italic text-slate-600">
           {session?.descriptionMd || 'Read each question carefully and provide your answer directly on this paper. Answers are saved automatically in real-time. Ensure you review all responses before final submission.'}
         </p>
-        <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-pen border-t border-slate-200/80 pt-1">
-          <ShieldAlert size={12} className="shrink-0" />
+        <div className="mt-2 flex items-center gap-2 text-[11px] font-semibold text-pen border-t border-slate-200/80 pt-1.5">
+          <ShieldAlert size={13} className="shrink-0 text-pen" />
           <span>Anti-Cheating Policy: Pasting content into answer fields is strictly prohibited. All responses must be typed manually.</span>
         </div>
       </div>
@@ -877,26 +893,32 @@ export default function TakeExam() {
   // End of Examination & Submission Card
   function renderEndAndSubmitCard() {
     return (
-      <div className="mt-6 border-t-2 border-slate-900 pt-4">
-        <div className="text-center font-serif text-xs font-bold uppercase tracking-widest text-slate-600">
+      <div className="mt-8 border-t-2 border-slate-900/80 pt-6">
+        <div className="text-center font-serif text-xs font-bold uppercase tracking-widest text-slate-400">
           — END OF EXAMINATION PAPER —
         </div>
 
-        <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-center">
-          <p className="text-xs text-slate-600">
-            You have answered <strong className="text-slate-900 font-bold">{answeredCount}</strong> of <strong className="text-slate-900 font-bold">{questions.length}</strong> exercises.
+        <div className="mt-5 rounded-2xl border border-white/80 bg-gradient-to-b from-white/95 to-slate-50/90 backdrop-blur-md p-6 text-center shadow-sm">
+          <p className="text-xs text-slate-700">
+            You have answered <strong className="text-slate-950 font-bold">{answeredCount}</strong> of <strong className="text-slate-950 font-bold">{questions.length}</strong> exercises.
           </p>
 
-          {answeredCount < questions.length && (
-            <p className="mt-1 text-[11px] text-amber-700 font-medium">
-              Note: You still have {questions.length - answeredCount} unanswered exercise(s). You can scroll back or click the question numbers above to review them.
-            </p>
+          {answeredCount < questions.length ? (
+            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200/80 px-3 py-1 text-[11px] text-amber-800 font-medium">
+              <AlertTriangle size={12} className="text-amber-600" />
+              <span>You still have {questions.length - answeredCount} unanswered exercise(s). Click any number in the top bar to review.</span>
+            </div>
+          ) : (
+            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-1 text-[11px] text-emerald-800 font-semibold">
+              <CheckCircle2 size={12} className="text-emerald-600" />
+              <span>All exercises have been answered! You are ready to finalize your submission.</span>
+            </div>
           )}
 
-          <div className="mt-3 flex justify-center">
+          <div className="mt-4 flex justify-center">
             <button
               onClick={() => setShowSubmitModal(true)}
-              className="btn-primary text-xs py-2 px-5 font-semibold shadow-sm"
+              className="btn-primary text-xs py-2.5 px-6 font-semibold shadow-md shadow-mark/25 glass-sheen"
             >
               <Send size={14} /> Submit Final Examination Paper
             </button>
@@ -909,23 +931,39 @@ export default function TakeExam() {
   const splitIdx = Math.max(1, Math.ceil(questions.length / 2));
   const sheet1Questions = questions.slice(0, splitIdx);
   const sheet2Questions = questions.slice(splitIdx);
+  const progressPct = questions.length ? Math.round((answeredCount / questions.length) * 100) : 0;
 
   return (
-    <div className="fixed inset-0 z-40 overflow-y-auto bg-slate-100 pb-16">
+    <div className="fixed inset-0 z-40 overflow-y-auto bg-gradient-to-br from-slate-100 via-indigo-50/25 to-slate-200/50 pb-20 selection:bg-mark-tint selection:text-mark">
+      {/* Ambient Glass Glow Orbs */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full bg-mark/10 blur-[130px]" />
+        <div className="absolute top-1/3 -right-40 h-[600px] w-[600px] rounded-full bg-indigo-400/10 blur-[140px]" />
+        <div className="absolute -bottom-40 left-1/4 h-[500px] w-[500px] rounded-full bg-emerald-400/10 blur-[130px]" />
+      </div>
+
       {/* Floating Anti-Paste Prohibited Warning Alert */}
       {pasteWarning && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-xl border-2 border-pen bg-pen-tint/95 backdrop-blur-md px-5 py-3 text-xs sm:text-sm font-bold text-pen shadow-2xl animate-bounce">
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-2xl border-2 border-pen bg-pen-tint/95 backdrop-blur-xl px-5 py-3 text-xs sm:text-sm font-bold text-pen shadow-2xl animate-bounce">
           <ShieldAlert size={20} className="shrink-0 text-pen" />
           <span>Pasting is strictly prohibited during the examination. Please type your answers manually.</span>
         </div>
       )}
 
       {/* =========================================================================
-          STICKY TOP EXAMINATION BAR (Always visible during exam)
+          STICKY TOP EXAMINATION COCKPIT (Always visible during exam)
          ========================================================================= */}
-      <div className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur-md px-4 py-2.5 shadow-sm">
-        <div className="mx-auto max-w-[1550px] flex flex-wrap items-center justify-between gap-3">
-          {/* Left: Exam title & Save Status */}
+      <div className="sticky top-0 z-30 border-b border-white/60 bg-white/80 backdrop-blur-2xl shadow-glass transition-all">
+        {/* Dynamic Exam Progress Bar */}
+        <div className="h-1 w-full bg-slate-200/50 overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-mark via-indigo-500 to-emerald-500 transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+
+        <div className="mx-auto max-w-[1550px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          {/* Left: Exam title & Cloud Sync Status */}
           <div className="flex items-center gap-3">
             <div>
               <div className="flex items-center gap-2">
@@ -936,13 +974,14 @@ export default function TakeExam() {
                   • {candidateName}
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-[11px]">
-                <span className={saveStatus === 'saving' ? 'text-amber-600' : 'text-ok font-medium'}>
-                  {saveStatus === 'saving' ? 'Saving answers…' : 'Answer saved ✓'}
+              <div className="flex items-center gap-2 text-[11px] mt-0.5">
+                <span className={saveStatus === 'saving' ? 'inline-flex items-center gap-1.5 text-amber-600 font-medium' : 'inline-flex items-center gap-1.5 text-ok font-medium'}>
+                  <span className={`h-1.5 w-1.5 rounded-full ${saveStatus === 'saving' ? 'bg-amber-500 animate-ping' : 'bg-emerald-500'}`} />
+                  {saveStatus === 'saving' ? 'Saving answers…' : 'Synced & Protected'}
                 </span>
-                <span>•</span>
-                <span className="text-ink-soft">
-                  {answeredCount} of {questions.length} completed
+                <span className="text-slate-300">•</span>
+                <span className="text-ink-soft font-mono">
+                  {answeredCount}/{questions.length} answered ({progressPct}%)
                 </span>
               </div>
             </div>
@@ -951,37 +990,37 @@ export default function TakeExam() {
           {/* Center: Live Timer */}
           <div className="flex items-center gap-2">
             <div
-              className={`flex items-center gap-1.5 rounded-md px-3 py-1 font-mono text-sm font-bold shadow-xs ${
+              className={`flex items-center gap-2 rounded-xl px-3.5 py-1.5 font-mono text-sm font-bold shadow-xs backdrop-blur-md transition-all ${
                 timerCritical
-                  ? 'bg-pen-tint text-pen animate-pulse border border-pen/40'
+                  ? 'bg-rose-500/20 text-rose-800 border border-rose-500/40 animate-pulse'
                   : timerWarning
-                  ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                  : 'bg-slate-900 text-white'
+                  ? 'bg-amber-500/15 text-amber-900 border border-amber-500/30 font-bold'
+                  : 'bg-slate-900/90 text-white border border-white/20'
               }`}
             >
-              <Clock size={15} />
+              <Clock size={15} className={timerCritical ? 'text-rose-600 animate-spin' : timerWarning ? 'text-amber-600' : 'text-slate-300'} />
               <span>
                 {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
               </span>
             </div>
 
             {securityWarnings > 0 && (
-              <span className="flex items-center gap-1 rounded bg-amber-50 border border-amber-200 px-2 py-0.5 text-xs font-semibold text-amber-700">
-                <ShieldAlert size={13} /> {securityWarnings}
+              <span className="flex items-center gap-1 rounded-xl bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 text-xs font-bold text-amber-800 shadow-2xs">
+                <ShieldAlert size={13} className="text-amber-700" /> {securityWarnings}
               </span>
             )}
           </div>
 
           {/* Right: View Mode Toggle & Submit Button */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             {/* View Mode Toggle */}
-            <div className="flex items-center rounded-md border border-line bg-paper/60 p-0.5">
+            <div className="flex items-center rounded-xl border border-white/60 bg-white/70 p-0.5 shadow-2xs backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => setPaperViewMode('single')}
-                className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-medium transition-all ${
+                className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
                   paperViewMode === 'single'
-                    ? 'bg-white shadow-xs text-ink font-semibold'
+                    ? 'bg-white shadow-xs text-ink font-bold border border-slate-200/60'
                     : 'text-ink-soft hover:text-ink'
                 }`}
                 title="Continuous Paper Sheet"
@@ -992,9 +1031,9 @@ export default function TakeExam() {
               <button
                 type="button"
                 onClick={() => setPaperViewMode('double')}
-                className={`flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
                   paperViewMode === 'double'
-                    ? 'bg-white shadow-xs text-ink font-semibold'
+                    ? 'bg-white shadow-xs text-ink font-bold border border-slate-200/60'
                     : 'text-ink-soft hover:text-ink'
                 }`}
                 title="Two Papers Side-by-Side"
@@ -1006,16 +1045,16 @@ export default function TakeExam() {
 
             <button
               onClick={() => setShowSubmitModal(true)}
-              className="btn-primary text-xs py-1.5 px-3 font-semibold shadow-xs"
+              className="btn-primary text-xs py-1.5 px-3.5 font-semibold shadow-md shadow-mark/20 glass-sheen"
             >
-              <Send size={13} /> Submit
+              <Send size={13} /> Submit Exam
             </button>
           </div>
         </div>
 
-        {/* Quick Exercise Jump Strip */}
-        <div className="mx-auto max-w-[1550px] mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 overflow-x-auto">
-          <div className="flex items-center gap-1.5 shrink-0 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        {/* Quick Exercise Jump Dock */}
+        <div className="mx-auto max-w-[1550px] px-4 pb-2 pt-1 border-t border-slate-100/80 flex items-center justify-between gap-3 overflow-x-auto">
+          <div className="flex items-center gap-1.5 shrink-0 text-xs font-bold text-slate-500 uppercase tracking-wider">
             <span>Exercises:</span>
           </div>
 
@@ -1028,24 +1067,24 @@ export default function TakeExam() {
                 <button
                   key={q.questionVersionId}
                   onClick={() => jumpToExercise(idx)}
-                  className={`flex h-7 min-w-7 px-1.5 items-center justify-center rounded text-xs font-medium transition-all ${
+                  className={`flex h-7 min-w-7 px-2 items-center justify-center rounded-lg text-xs font-medium transition-all duration-150 active:scale-95 ${
                     isCurrent
-                      ? 'ring-2 ring-mark ring-offset-1 bg-mark text-white'
+                      ? 'bg-mark text-white font-bold shadow-sm shadow-mark/30 ring-2 ring-mark/30 scale-105'
                       : isAnswered
-                      ? 'bg-emerald-100 text-emerald-800 font-semibold border border-emerald-300'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200'
+                      ? 'bg-emerald-500/15 text-emerald-800 font-bold border border-emerald-500/30 hover:bg-emerald-500/25'
+                      : 'bg-white/80 text-slate-600 hover:bg-white border border-slate-200/80 hover:border-mark/30 shadow-2xs'
                   }`}
-                  title={`Exercise ${idx + 1}: ${isAnswered ? 'Answered' : 'Unanswered'}`}
+                  title={`Exercise ${idx + 1}: ${isAnswered ? 'Answered ✓' : 'Pending'}`}
                 >
                   {idx + 1}
-                  {isAnswered && <span className="ms-0.5 text-[9px]">✓</span>}
+                  {isAnswered && <span className="ms-0.5 text-[9px] text-emerald-700">✓</span>}
                 </button>
               );
             })}
           </div>
 
           <div className="text-[11px] text-slate-500 shrink-0 font-mono hidden md:block">
-            {answeredCount}/{questions.length} answered
+            {answeredCount} of {questions.length} completed
           </div>
         </div>
       </div>
@@ -1053,13 +1092,13 @@ export default function TakeExam() {
       {/* =========================================================================
           MAIN EXAMINATION PAPER DISPLAY
          ========================================================================= */}
-      <div className="mt-4">
+      <div className="mt-6">
         {/* TWO PAPERS VIEW */}
         {paperViewMode === 'double' && (
-          <div className="mx-auto max-w-[1550px] px-2 sm:px-4">
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+          <div className="mx-auto max-w-[1550px] px-3 sm:px-6">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
               {/* SHEET 1 */}
-              <div className="relative rounded-sm border border-slate-300 bg-white p-5 sm:p-7 shadow-xl">
+              <div className="relative rounded-2xl border border-white/90 bg-white/95 backdrop-blur-xl p-6 sm:p-9 shadow-sheet ring-1 ring-slate-900/5">
                 {renderStudentAcademicHeader()}
                 {renderStudentInstructions()}
 
@@ -1067,23 +1106,23 @@ export default function TakeExam() {
                   {sheet1Questions.map((q, subIdx) => renderStudentExercise(q, subIdx))}
                 </div>
 
-                <div className="mt-5 border-t border-slate-200 pt-2 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+                <div className="mt-6 border-t border-slate-200/80 pt-3 flex items-center justify-between text-[11px] text-slate-400 font-mono">
                   <span>Page 1 of 2</span>
                   <span>(Turn Over — Continued on Sheet 2 →)</span>
                 </div>
               </div>
 
               {/* SHEET 2 */}
-              <div className="relative rounded-sm border border-slate-300 bg-white p-5 sm:p-7 shadow-xl">
+              <div className="relative rounded-2xl border border-white/90 bg-white/95 backdrop-blur-xl p-6 sm:p-9 shadow-sheet ring-1 ring-slate-900/5">
                 {/* Sheet 2 Continuation Header */}
-                <div className="border-b border-slate-900 pb-2 text-center">
+                <div className="border-b-2 border-slate-900/80 pb-3 text-center">
                   <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
                     Department of Academic Studies
                   </div>
-                  <div className="mt-0.5 text-base font-bold uppercase tracking-tight text-slate-800 font-serif">
+                  <div className="mt-0.5 text-lg font-bold uppercase tracking-tight text-slate-800 font-serif">
                     {session?.examTitle || 'Examination'} — Continuation Sheet
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-500 font-mono flex items-center justify-center gap-3">
+                  <div className="mt-1 text-[11px] text-slate-500 font-mono flex items-center justify-center gap-3">
                     <span>Candidate: <strong>{candidateName}</strong></span>
                     <span>•</span>
                     <span>Page 2 of 2</span>
@@ -1096,7 +1135,7 @@ export default function TakeExam() {
 
                 {renderEndAndSubmitCard()}
 
-                <div className="mt-4 border-t border-slate-200 pt-2 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+                <div className="mt-6 border-t border-slate-200/80 pt-3 flex items-center justify-between text-[11px] text-slate-400 font-mono">
                   <span>Page 2 of 2</span>
                   <span>End of Paper</span>
                 </div>
@@ -1107,8 +1146,8 @@ export default function TakeExam() {
 
         {/* SINGLE CONTINUOUS PAPER VIEW */}
         {paperViewMode === 'single' && (
-          <div className="mx-auto max-w-4xl px-3 sm:px-4">
-            <div className="relative rounded-sm border border-slate-300 bg-white p-5 sm:p-8 shadow-xl">
+          <div className="mx-auto max-w-4xl px-3 sm:px-6">
+            <div className="relative rounded-2xl border border-white/90 bg-white/95 backdrop-blur-xl p-6 sm:p-9 shadow-sheet ring-1 ring-slate-900/5">
               {renderStudentAcademicHeader()}
               {renderStudentInstructions()}
 
@@ -1118,8 +1157,8 @@ export default function TakeExam() {
 
               {renderEndAndSubmitCard()}
 
-              <div className="mt-4 border-t border-slate-200 pt-2 flex items-center justify-between text-[11px] text-slate-500 font-mono">
-                <span>Page 1 of 1</span>
+              <div className="mt-6 border-t border-slate-200/80 pt-3 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                <span>Academic Examination Paper</span>
                 <span>Total Exercises: {questions.length}</span>
               </div>
             </div>
@@ -1127,32 +1166,35 @@ export default function TakeExam() {
         )}
       </div>
 
-      {/* Submit Confirmation Modal */}
+      {/* Submit Confirmation Modal (Glassmorphic) */}
       {showSubmitModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-lg border border-line bg-white p-6 shadow-2xl">
-            <h2 className="text-lg font-bold text-ink">Submit Examination Paper?</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-md animate-in fade-in">
+          <div className="w-full max-w-md rounded-2xl border border-white/80 bg-white/95 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl animate-in zoom-in-95">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-mark-tint/80 text-mark mb-4 border border-mark/20 shadow-xs">
+              <Send size={22} />
+            </div>
+            <h2 className="text-xl font-bold tracking-tight text-ink font-serif">Submit Examination Paper?</h2>
             <p className="mt-2 text-xs leading-relaxed text-ink-soft">
-              You have completed <strong className="font-bold text-ink">{answeredCount}</strong> of <strong className="font-bold text-ink">{questions.length}</strong> exercises.
+              You have completed <strong className="font-bold text-ink">{answeredCount}</strong> of <strong className="font-bold text-ink">{questions.length}</strong> exercises ({progressPct}%).
             </p>
 
             {answeredCount < questions.length && (
-              <div className="mt-3 flex items-center gap-2 rounded bg-amber-50 border border-amber-200 p-2.5 text-xs text-amber-800">
-                <AlertTriangle size={15} className="shrink-0" />
-                <span>You still have {questions.length - answeredCount} unanswered exercise(s)!</span>
+              <div className="mt-3.5 flex items-center gap-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 p-3 text-xs text-amber-900">
+                <AlertTriangle size={16} className="shrink-0 text-amber-700" />
+                <span>Attention: You still have <strong>{questions.length - answeredCount} unanswered</strong> exercise(s)!</span>
               </div>
             )}
 
             <p className="mt-3 text-[11px] text-ink-faint italic">
-              Once submitted, your answers will be locked and finalized for grading.
+              Once submitted, your answers will be permanently finalized and locked for grading.
             </p>
 
-            <div className="mt-6 flex justify-end gap-2">
+            <div className="mt-6 flex justify-end gap-2.5">
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => setShowSubmitModal(false)}
-                className="btn-quiet text-xs"
+                className="btn-quiet text-xs py-2 px-4 rounded-xl"
               >
                 Continue Answering
               </button>
@@ -1160,7 +1202,7 @@ export default function TakeExam() {
                 type="button"
                 disabled={submitting}
                 onClick={handleSubmit}
-                className="btn-primary text-xs font-semibold"
+                className="btn-primary text-xs py-2 px-5 font-semibold rounded-xl shadow-md shadow-mark/20 glass-sheen"
               >
                 {submitting ? t('common.loading') : 'Yes, Submit Examination'}
               </button>
@@ -1172,11 +1214,11 @@ export default function TakeExam() {
       {/* Lightbox / Fullscreen Image Zoom Modal */}
       {zoomImage && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
           onClick={() => setZoomImage(null)}
         >
           <div
-            className="relative max-h-[92vh] max-w-[94vw] flex flex-col items-center bg-slate-900/95 rounded-xl p-3 shadow-2xl border border-white/10"
+            className="relative max-h-[92vh] max-w-[94vw] flex flex-col items-center bg-slate-900/95 rounded-2xl p-4 shadow-2xl border border-white/10"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -1190,10 +1232,10 @@ export default function TakeExam() {
             <img
               src={zoomImage.src}
               alt={zoomImage.caption}
-              className="max-h-[82vh] max-w-full rounded-lg object-contain"
+              className="max-h-[82vh] max-w-full rounded-xl object-contain shadow-2xl"
             />
             {zoomImage.caption && (
-              <div className="mt-2 text-center text-xs font-medium text-slate-300">
+              <div className="mt-3 text-center text-xs font-medium text-slate-300">
                 {zoomImage.caption}
               </div>
             )}
