@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Users, Plus, Trash2, Edit3, Copy, Check, Mail, UserPlus, BookOpen,
-  GraduationCap, Share2, X, ChevronRight, AlertCircle, Archive, RotateCcw, Search
+  GraduationCap, Share2, X, ChevronRight, AlertCircle, Archive, RotateCcw, Search, QrCode
 } from 'lucide-react';
 import { api } from '../lib/api';
 import Alert from '../components/Alert';
+import QrCodeBox from '../components/QrCodeBox';
 import { useConfirm } from '../lib/ConfirmContext';
 
 export default function TeacherClasses() {
@@ -44,6 +45,7 @@ export default function TeacherClasses() {
 
   // Copied code feedback
   const [copiedCode, setCopiedCode] = useState('');
+  const [qrClass, setQrClass] = useState(null);
 
   // Status and search filter
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'active' | 'archived'
@@ -406,18 +408,32 @@ export default function TeacherClasses() {
                   <span className="font-mono font-bold text-ink">{cls.invite_code || '—'}</span>
                 </div>
                 {cls.invite_code && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      copyCode(cls.invite_code);
-                    }}
-                    className="flex items-center gap-1 rounded bg-white px-2 py-1 text-xs font-medium text-mark shadow-sm hover:bg-slate-50 border border-line"
-                    title="Copy Invite Code"
-                  >
-                    {copiedCode === cls.invite_code ? <Check size={13} className="text-ok" /> : <Copy size={13} />}
-                    <span>{copiedCode === cls.invite_code ? 'Copied' : 'Copy'}</span>
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setQrClass(cls);
+                      }}
+                      className="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-gblue shadow-2xs hover:bg-gblue-tint border border-line transition-colors"
+                      title="Show QR Code"
+                    >
+                      <QrCode size={13} />
+                      <span>QR</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        copyCode(cls.invite_code);
+                      }}
+                      className="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-mark shadow-2xs hover:bg-slate-50 border border-line transition-colors"
+                      title="Copy Invite Code"
+                    >
+                      {copiedCode === cls.invite_code ? <Check size={13} className="text-ok" /> : <Copy size={13} />}
+                      <span>{copiedCode === cls.invite_code ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </div>
                 )}
               </div>
 
@@ -741,6 +757,39 @@ export default function TeacherClasses() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Class QR Code Modal */}
+      {qrClass && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4"
+          onClick={() => setQrClass(null)}
+        >
+          <div
+            className="w-full max-w-sm overflow-hidden rounded-3xl border border-line bg-white p-6 shadow-google-lg text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="google-quad-bar -mx-6 -mt-6 mb-5" />
+            <div className="flex items-center justify-between mb-4">
+              <div className="text-start">
+                <h3 className="text-base font-semibold text-ink">{qrClass.name}</h3>
+                <p className="text-xs text-ink-soft">Scan to join this class</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQrClass(null)}
+                className="rounded-full p-1.5 text-ink-soft hover:bg-surface-alt hover:text-ink transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <QrCodeBox
+              value={`${window.location.origin}/app/student/classes?code=${encodeURIComponent(qrClass.invite_code)}`}
+              code={qrClass.invite_code}
+              title={qrClass.name}
+            />
           </div>
         </div>
       )}

@@ -138,8 +138,8 @@ export default function AppShell() {
         {/* ---- DESKTOP SIDEBAR (hidden on mobile via CSS) ---- */}
         <aside className="hidden relative z-20 md:sticky md:top-0 md:flex md:h-screen md:flex-col border-e border-line bg-white overflow-hidden transition-[width] duration-300 ease-google">
           {/* Brand */}
-          <div className={`flex items-center border-b border-line/60 transition-all duration-300 ease-google ${isCollapsedDesktop ? 'justify-center px-2 py-4' : 'justify-between px-5 py-4'}`}>
-            <div className={`flex items-center ${isCollapsedDesktop ? '' : 'gap-3'}`}>
+          <div className={`flex border-b border-line/60 transition-all duration-300 ease-google ${isCollapsedDesktop ? 'flex-col items-center gap-2 px-2 py-3' : 'items-center justify-between px-4 py-3.5'}`}>
+            <div className={`flex items-center ${isCollapsedDesktop ? '' : 'gap-2.5 min-w-0'}`}>
               <img src="/logo-emblem.png" alt="UniEval" className="h-9 w-9 object-contain shrink-0" />
               {!isCollapsedDesktop && (
                 <div className="flex flex-col min-w-0">
@@ -152,6 +152,15 @@ export default function AppShell() {
                 </div>
               )}
             </div>
+            <button
+              type="button"
+              onClick={() => setCollapsed(c => !c)}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-gblue-tint hover:text-gblue transition-colors"
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            >
+              {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            </button>
           </div>
 
           {/* Nav */}
@@ -231,15 +240,6 @@ export default function AppShell() {
               </>
             )}
           </div>
-
-          {/* Collapse Toggle (pill on the edge) */}
-          <button
-            onClick={() => setCollapsed(c => !c)}
-            className="absolute -end-3 top-20 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-white text-ink-soft shadow-xs hover:bg-surface hover:text-ink transition-colors"
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {collapsed ? <PanelLeftOpen size={13} /> : <PanelLeftClose size={13} />}
-          </button>
         </aside>
 
         {/* ---- MAIN CONTENT ---- */}

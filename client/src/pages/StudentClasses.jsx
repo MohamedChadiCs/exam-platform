@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Users, BookOpen, Plus, GraduationCap, Building, Mail, CheckCircle2, AlertCircle } from 'lucide-react';
 import { api } from '../lib/api';
@@ -6,6 +7,7 @@ import Alert from '../components/Alert';
 
 export default function StudentClasses() {
   const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -16,6 +18,15 @@ export default function StudentClasses() {
   const [inviteCode, setInviteCode] = useState('');
   const [joining, setJoining] = useState(false);
   const [joinError, setJoinError] = useState('');
+
+  useEffect(() => {
+    const codeParam = searchParams.get('code');
+    if (codeParam) {
+      setInviteCode(codeParam.trim().toUpperCase());
+      setShowJoinModal(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   async function loadClasses() {
     setLoading(true);
@@ -85,14 +96,8 @@ export default function StudentClasses() {
         </button>
       </div>
 
-      {error && <Alert type="danger" message={error} />}
-      {successMsg && (
-        <Alert
-          type="success"
-          message={successMsg}
-          onDismiss={() => setSuccessMsg('')}
-        />
-      )}
+      {error && <Alert variant="danger">{error}</Alert>}
+      {successMsg && <Alert variant="ok">{successMsg}</Alert>}
 
       {/* Classes List */}
       {loading ? (

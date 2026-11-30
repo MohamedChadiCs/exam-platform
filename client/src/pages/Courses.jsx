@@ -34,7 +34,7 @@ export default function Courses() {
     setError('');
     try {
       const [courseList, classList, deptList] = await Promise.all([
-        api.get('/academic/courses?status=all'),
+        api.get('/academic/courses?mine=true&status=all'),
         api.get('/academic/classes?mine=true&status=all'),
         api.get('/academic/departments'),
       ]);
@@ -150,13 +150,13 @@ export default function Courses() {
 
     try {
       if (isActive) {
-        await api.post(`/academic/courses/${course.id}/deactivate`);
+        await api.post(`/academic/courses/${course.id}/deactivate`, {});
         setSuccessMsg(t('courses.deactivatedSuccess', 'Course deactivated.'));
       } else {
-        await api.post(`/academic/courses/${course.id}/activate`);
+        await api.post(`/academic/courses/${course.id}/activate`, {});
         setSuccessMsg(t('courses.activatedSuccess', 'Course activated successfully.'));
       }
-      loadData();
+      await loadData();
     } catch (err) {
       setError(err.message);
     }
@@ -194,14 +194,8 @@ export default function Courses() {
         </button>
       </div>
 
-      {error && <Alert type="danger" message={error} />}
-      {successMsg && (
-        <Alert
-          type="success"
-          message={successMsg}
-          onDismiss={() => setSuccessMsg('')}
-        />
-      )}
+      {error && <Alert variant="danger">{error}</Alert>}
+      {successMsg && <Alert variant="ok">{successMsg}</Alert>}
 
       {/* Filters */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -233,7 +227,7 @@ export default function Courses() {
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1 rounded-lg border border-line bg-paper p-1 text-xs">
+        <div className="flex items-center gap-1 rounded-full border border-line bg-surface-alt p-1 text-xs">
           {[
             { id: 'all', label: t('courses.all', 'All') },
             { id: 'active', label: t('courses.active', 'Active') },
@@ -243,9 +237,9 @@ export default function Courses() {
               key={tab.id}
               type="button"
               onClick={() => setStatusFilter(tab.id)}
-              className={`rounded-md px-3 py-1 font-medium transition ${
+              className={`rounded-full px-3.5 py-1 font-medium transition ${
                 statusFilter === tab.id
-                  ? 'bg-white text-mark shadow-sm'
+                  ? 'bg-white text-gblue shadow-2xs font-semibold'
                   : 'text-ink-soft hover:text-ink'
               }`}
             >

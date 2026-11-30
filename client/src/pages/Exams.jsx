@@ -6,6 +6,7 @@ import { api } from '../lib/api';
 import { exportExamPaperToPdf, sanitizeFilename } from '../lib/exportUtils';
 import ExportModal from '../components/ExportModal';
 import Alert from '../components/Alert';
+import QrCodeBox from '../components/QrCodeBox';
 import { useConfirm } from '../lib/ConfirmContext';
 
 export default function Exams() {
@@ -51,6 +52,7 @@ export default function Exams() {
   const [codes, setCodes] = useState([]);
   const [codeForm, setCodeForm] = useState({ expiresHours: 24, maxUses: 50 });
   const [copiedCode, setCopiedCode] = useState('');
+  const [selectedQrCode, setSelectedQrCode] = useState('');
 
   // Questions assignment modal
   const [showQuestionsModal, setShowQuestionsModal] = useState(false);
@@ -201,7 +203,10 @@ export default function Exams() {
     setError('');
     try {
       const full = await api.get(`/exams/${exam.id}`);
-      setCodes(full.codes || []);
+      const list = full.codes || [];
+      setCodes(list);
+      const firstActive = list.find((c) => c.status === 'ACTIVE');
+      setSelectedQrCode(firstActive ? firstActive.code : '');
       setShowCodeModal(true);
     } catch (err) {
       setError(err.message);
@@ -218,6 +223,7 @@ export default function Exams() {
       });
       setCodes([res, ...codes]);
       setCopiedCode(res.code);
+      setSelectedQrCode(res.code);
     } catch (err) {
       setError(err.message);
     }
@@ -684,12 +690,24 @@ export default function Exams() {
 
       {/* Access Code & QR Modal */}
       {showCodeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-lg border border-line bg-white p-6 shadow-xl">
-            <h2 className="text-lg font-semibold">{t('exams.codesTitle', 'Access Codes & QR Sharing')}</h2>
-            <p className="mt-1 text-xs text-ink-soft">
-              Generate 8-character codes or QR tokens for students to enter this exam.
-            </p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-line bg-white p-6 shadow-google-lg">
+            <div className="google-quad-bar -mx-6 -mt-6 mb-5" />
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-semibold text-ink">{t('exams.codesTitle', 'Access Codes & QR Sharing')}</h2>
+                <p className="mt-0.5 text-xs text-ink-soft">
+                  Generate 8-character codes or scan QR codes for students to enter this exam.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCodeModal(false)}
+                className="rounded-full p-1.5 text-ink-soft hover:bg-surface-alt hover:text-ink transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
 
             <form onSubmit={handleGenerateCode} className="mt-4 flex gap-2">
               <input
@@ -708,31 +726,56 @@ export default function Exams() {
                 onChange={(e) => setCodeForm({ ...codeForm, maxUses: e.target.value })}
                 className="input w-36 text-xs"
               />
-              <button type="submit" className="btn-primary text-xs shrink-0">
+              <button type="submit" className="btn-primary rounded-full text-xs shrink-0">
                 Generate Code
               </button>
             </form>
 
-            <div className="mt-4 divide-y divide-line max-h-60 overflow-y-auto">
+            {selectedQrCode && (
+              <div className="mt-4 rounded-2xl border border-line bg-surface p-4 text-center">
+                <div className="mb-2 text-xs font-medium text-ink-soft">
+                  Scan to join <strong className="text-ink">{activeExam?.title}</strong>
+                </div>
+                <QrCodeBox
+                  value={`${window.location.origin}/app/exams/join?code=${encodeURIComponent(selectedQrCode)}`}
+                  code={selectedQrCode}
+                  title={activeExam?.title}
+                  size={170}
+                />
+              </div>
+            )}
+
+            <div className="mt-4 divide-y divide-line max-h-52 overflow-y-auto">
               {codes.length === 0 ? (
                 <div className="py-4 text-center text-xs text-ink-faint">No codes generated yet.</div>
               ) : (
                 codes.map((c) => (
-                  <div key={c.id} className="flex items-center justify-between py-2 text-sm">
+                  <div key={c.id} className="flex items-center justify-between py-2.5 text-sm">
                     <div>
-                      <div className="font-mono font-bold tracking-widest text-mark text-base">{c.code}</div>
+                      <div className="font-mono font-bold tracking-widest text-gblue text-base">{c.code}</div>
                       <div className="text-xs text-ink-soft">
                         Uses: {c.used_count ?? c.usedCount ?? 0} / {c.max_uses ?? c.maxUses ?? '∞'} • Status: {c.status}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
+                      {c.status === 'ACTIVE' && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedQrCode(selectedQrCode === c.code ? '' : c.code)}
+                          className={`btn-quiet rounded-full text-xs py-1 px-2.5 ${
+                            selectedQrCode === c.code ? 'bg-gblue-tint text-gblue border-gblue/30' : ''
+                          }`}
+                        >
+                          <QrCode size={13} /> QR
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => {
                           navigator.clipboard.writeText(c.code);
                           setCopiedCode(c.code);
                         }}
-                        className="btn-quiet text-xs py-1 px-2.5"
+                        className="btn-quiet rounded-full text-xs py-1 px-2.5"
                       >
                         {copiedCode === c.code ? 'Copied!' : 'Copy'}
                       </button>
@@ -740,7 +783,7 @@ export default function Exams() {
                         <button
                           type="button"
                           onClick={() => handleRevokeCode(c.id)}
-                          className="text-xs text-pen hover:underline"
+                          className="text-xs text-gred hover:underline"
                         >
                           Revoke
                         </button>
@@ -752,8 +795,8 @@ export default function Exams() {
             </div>
 
             <div className="flex justify-end pt-4">
-              <button type="button" onClick={() => setShowCodeModal(false)} className="btn-quiet">
-                {t('common.cancel')}
+              <button type="button" onClick={() => setShowCodeModal(false)} className="btn-quiet rounded-full">
+                {t('common.close', 'Close')}
               </button>
             </div>
           </div>

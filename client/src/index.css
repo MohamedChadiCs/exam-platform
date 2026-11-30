@@ -112,6 +112,20 @@
     @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium leading-tight whitespace-nowrap;
   }
 
+  /* Google Material Tables */
+  .table-container {
+    @apply overflow-hidden rounded-2xl border border-line bg-white shadow-xs;
+  }
+  .table-header-cell {
+    @apply border-b border-line bg-surface px-4 py-3.5 text-start text-xs font-semibold uppercase tracking-wider text-ink-soft whitespace-nowrap;
+  }
+  .table-row {
+    @apply transition-colors hover:bg-surface/70;
+  }
+  .table-cell {
+    @apply px-4 py-3.5 align-middle text-sm text-ink;
+  }
+
   /* Translucent & Glass compatibility */
   .glass, .glass-panel {
     @apply bg-white/95 border border-line shadow-xs backdrop-blur-md;
