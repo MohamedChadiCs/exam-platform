@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { KeyRound, ArrowRight, CheckCircle2, ShieldAlert } from 'lucide-react';
+import { KeyRound, ArrowRight, CheckCircle2, ShieldAlert, QrCode } from 'lucide-react';
 import { api } from '../lib/api';
 import Alert from '../components/Alert';
+import QrScannerModal from '../components/QrScannerModal';
 import { useAuth } from '../lib/AuthContext';
 
 export default function JoinExam() {
@@ -12,6 +13,7 @@ export default function JoinExam() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [code, setCode] = useState('');
+  const [showScanner, setShowScanner] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(null);
@@ -98,16 +100,37 @@ export default function JoinExam() {
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={loading || code.trim().length < 6 || notApproved}
-              className="btn-primary w-full py-3"
-            >
-              {loading ? t('common.loading') : t('join.submit', 'Enroll in Exam')}
-            </button>
+            <div className="flex flex-col gap-2.5">
+              <button
+                type="submit"
+                disabled={loading || code.trim().length < 6 || notApproved}
+                className="btn-primary w-full rounded-full py-3"
+              >
+                {loading ? t('common.loading') : t('join.submit', 'Enroll in Exam')}
+              </button>
+              <button
+                type="button"
+                disabled={notApproved}
+                onClick={() => setShowScanner(true)}
+                className="btn-academic w-full rounded-full py-2.5 text-sm"
+              >
+                <QrCode size={16} />
+                {t('join.scanQr', 'Scan QR Code')}
+              </button>
+            </div>
           </form>
         )}
       </div>
+
+      <QrScannerModal
+        open={showScanner}
+        title={t('join.scanQrTitle', 'Scan Exam QR Code')}
+        onScan={(scannedCode) => {
+          setCode(scannedCode);
+          setShowScanner(false);
+        }}
+        onClose={() => setShowScanner(false)}
+      />
     </div>
   );
 }

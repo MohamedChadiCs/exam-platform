@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Users, BookOpen, Plus, GraduationCap, Building, Mail, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Users, BookOpen, Plus, GraduationCap, Building, Mail, CheckCircle2, AlertCircle, QrCode } from 'lucide-react';
 import { api } from '../lib/api';
 import Alert from '../components/Alert';
+import QrScannerModal from '../components/QrScannerModal';
 
 export default function StudentClasses() {
   const { t } = useTranslation();
@@ -15,6 +16,7 @@ export default function StudentClasses() {
 
   // Join Class Modal
   const [showJoinModal, setShowJoinModal] = useState(false);
+  const [showScanner, setShowScanner] = useState(false);
   const [inviteCode, setInviteCode] = useState('');
   const [joining, setJoining] = useState(false);
   const [joinError, setJoinError] = useState('');
@@ -84,16 +86,29 @@ export default function StudentClasses() {
             )}
           </p>
         </div>
-        <button
-          onClick={() => {
-            setJoinError('');
-            setShowJoinModal(true);
-          }}
-          className="btn-primary inline-flex items-center gap-2 self-start shadow-sm"
-        >
-          <Plus size={16} />
-          {t('classes.joinClass', 'Join Class')}
-        </button>
+        <div className="flex items-center gap-2 self-start">
+          <button
+            type="button"
+            onClick={() => {
+              setJoinError('');
+              setShowScanner(true);
+            }}
+            className="btn-academic inline-flex items-center gap-2 rounded-full"
+          >
+            <QrCode size={16} />
+            {t('classes.scanQr', 'Scan QR Code')}
+          </button>
+          <button
+            onClick={() => {
+              setJoinError('');
+              setShowJoinModal(true);
+            }}
+            className="btn-primary inline-flex items-center gap-2 rounded-full shadow-sm"
+          >
+            <Plus size={16} />
+            {t('classes.joinClass', 'Join Class')}
+          </button>
+        </div>
       </div>
 
       {error && <Alert variant="danger">{error}</Alert>}
@@ -237,15 +252,25 @@ export default function StudentClasses() {
 
             {joinError && (
               <div className="mt-3">
-                <Alert type="danger" message={joinError} />
+                <Alert variant="danger">{joinError}</Alert>
               </div>
             )}
 
             <form onSubmit={handleJoinSubmit} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold uppercase text-ink-soft">
-                  {t('classes.inviteCode', 'Invite Code')}
-                </label>
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-semibold uppercase text-ink-soft">
+                    {t('classes.inviteCode', 'Invite Code')}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowScanner(true)}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-gblue hover:underline"
+                  >
+                    <QrCode size={13} />
+                    <span>{t('classes.scanQr', 'Scan QR')}</span>
+                  </button>
+                </div>
                 <input
                   type="text"
                   required
@@ -279,6 +304,17 @@ export default function StudentClasses() {
           </div>
         </div>
       )}
+
+      <QrScannerModal
+        open={showScanner}
+        title={t('classes.scanQrTitle', 'Scan Class QR Code')}
+        onScan={(scannedCode) => {
+          setInviteCode(scannedCode);
+          setShowScanner(false);
+          setShowJoinModal(true);
+        }}
+        onClose={() => setShowScanner(false)}
+      />
     </div>
   );
 }
