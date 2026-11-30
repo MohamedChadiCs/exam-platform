@@ -98,19 +98,19 @@ export default function Dashboard() {
               <CardWrapper
                 key={k}
                 to={to}
-                className={`group relative flex flex-col justify-between rounded-xl border border-line bg-white p-5 shadow-sm transition-all duration-200 ${
+                className={`group relative flex flex-col justify-between rounded-2xl border border-line bg-white p-5 shadow-google-sm transition-all duration-200 ease-google ${
                   isAvailable
-                    ? 'hover:-translate-y-1 hover:border-mark/40 hover:shadow-md'
-                    : 'opacity-70 bg-paper/50'
+                    ? 'hover:-translate-y-0.5 hover:border-gblue/40 hover:shadow-google'
+                    : 'opacity-75 bg-surface'
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors duration-150 ${
+                      className={`flex h-11 w-11 items-center justify-center rounded-2xl transition-colors duration-150 ${
                         isAvailable
-                          ? 'bg-mark-tint text-mark group-hover:bg-mark group-hover:text-white'
-                          : 'bg-paper text-ink-faint'
+                          ? 'bg-gblue-tint text-gblue group-hover:bg-gblue group-hover:text-white'
+                          : 'bg-surface-alt text-ink-faint'
                       }`}
                     >
                       <Icon size={20} />
@@ -118,8 +118,8 @@ export default function Dashboard() {
                     <span
                       className={`badge ${
                         isAvailable
-                          ? 'bg-ok-tint text-ok border border-ok/20'
-                          : 'bg-paper text-ink-faint border border-line'
+                          ? 'bg-ggreen-tint text-ggreen border border-ggreen/20'
+                          : 'bg-surface-alt text-ink-soft border border-line'
                       }`}
                     >
                       {isAvailable ? (
