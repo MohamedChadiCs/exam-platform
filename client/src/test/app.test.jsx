@@ -65,7 +65,8 @@ describe('login', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
     expect(await screen.findByText('Bienvenue, Sara')).toBeInTheDocument();
     expect(screen.getAllByText('Banque de questions').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Pas encore développé').length).toBeGreaterThan(0); // honest: unbuilt modules say so
+    expect(screen.getAllByText('Disponible').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Pas encore développé')).not.toBeInTheDocument();
   });
 });
 

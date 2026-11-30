@@ -17,7 +17,7 @@ const MODULES = {
     { k: 'mCourses', to: '/app/courses', icon: BookOpen },
     { k: 'mQuestions', to: '/app/questions', icon: HelpCircle },
     { k: 'mExams', to: '/app/exams', icon: FileText },
-    { k: 'mCodes', icon: KeyRound },
+    { k: 'mCodes', to: '/app/exams', icon: KeyRound },
   ],
   STUDENT: [
     { k: 'mMyClasses', to: '/app/student/classes', icon: Users },

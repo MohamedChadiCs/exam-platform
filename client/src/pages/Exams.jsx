@@ -709,24 +709,34 @@ export default function Exams() {
               </button>
             </div>
 
-            <form onSubmit={handleGenerateCode} className="mt-4 flex gap-2">
-              <input
-                type="number"
-                min="1"
-                placeholder="Expires in hours (e.g. 24)"
-                value={codeForm.expiresHours}
-                onChange={(e) => setCodeForm({ ...codeForm, expiresHours: parseInt(e.target.value, 10) || 1 })}
-                className="input w-40 text-xs"
-              />
-              <input
-                type="number"
-                min="1"
-                placeholder="Max uses (e.g. 50)"
-                value={codeForm.maxUses}
-                onChange={(e) => setCodeForm({ ...codeForm, maxUses: e.target.value })}
-                className="input w-36 text-xs"
-              />
-              <button type="submit" className="btn-primary rounded-full text-xs shrink-0">
+            <form onSubmit={handleGenerateCode} className="mt-4 flex flex-wrap items-end gap-3">
+              <div className="flex-1 min-w-[130px]">
+                <label className="mb-1 block text-xs font-medium text-ink-soft">
+                  {t('exams.expiresHoursLabel', 'Expires in (hours)')}
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  placeholder="e.g. 24"
+                  value={codeForm.expiresHours}
+                  onChange={(e) => setCodeForm({ ...codeForm, expiresHours: parseInt(e.target.value, 10) || 1 })}
+                  className="input w-full text-xs"
+                />
+              </div>
+              <div className="flex-1 min-w-[130px]">
+                <label className="mb-1 block text-xs font-medium text-ink-soft">
+                  {t('exams.maxUsesLabel', 'Max uses (optional)')}
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  placeholder="e.g. 50"
+                  value={codeForm.maxUses}
+                  onChange={(e) => setCodeForm({ ...codeForm, maxUses: e.target.value })}
+                  className="input w-full text-xs"
+                />
+              </div>
+              <button type="submit" className="btn-primary rounded-full text-xs shrink-0 h-[38px]">
                 Generate Code
               </button>
             </form>
