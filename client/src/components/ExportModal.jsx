@@ -28,11 +28,11 @@ export default function ExportModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-md rounded-lg border border-line bg-white p-6 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+      <div className="w-full max-w-md overflow-hidden rounded-3xl border border-line bg-white p-6 shadow-google-lg">
         <div className="flex items-center justify-between border-b border-line pb-3">
           <h2 className="text-base font-semibold text-ink">{title}</h2>
-          <button type="button" onClick={onClose} className="text-ink-soft hover:text-ink">
+          <button type="button" onClick={onClose} className="rounded-full p-1 text-ink-soft hover:bg-surface-alt hover:text-ink transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -50,7 +50,7 @@ export default function ExportModal({
                 placeholder="Enter file name"
                 className="input flex-1"
               />
-              <span className="rounded border border-line bg-paper px-2.5 py-2 text-xs font-mono text-ink-soft">
+              <span className="rounded-xl border border-line bg-surface px-3 py-2 text-xs font-mono text-ink-soft">
                 .{extension}
               </span>
             </div>
@@ -59,14 +59,14 @@ export default function ExportModal({
           {showVariant && (
             <div>
               <label className="mb-1.5 block text-xs font-medium text-ink-soft">Grade List Version</label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setVariant('detailed')}
-                  className={`rounded-md border p-3 text-start transition-colors ${
+                  className={`rounded-2xl border p-3 text-start transition-all ${
                     variant === 'detailed'
-                      ? 'border-mark bg-mark/5 text-ink'
-                      : 'border-line bg-white text-ink-soft hover:bg-paper'
+                      ? 'border-gblue bg-gblue-tint/50 text-ink shadow-2xs'
+                      : 'border-line bg-white text-ink-soft hover:bg-surface'
                   }`}
                 >
                   <div className="text-xs font-semibold">Detailed</div>
@@ -77,10 +77,10 @@ export default function ExportModal({
                 <button
                   type="button"
                   onClick={() => setVariant('short')}
-                  className={`rounded-md border p-3 text-start transition-colors ${
+                  className={`rounded-2xl border p-3 text-start transition-all ${
                     variant === 'short'
-                      ? 'border-mark bg-mark/5 text-ink'
-                      : 'border-line bg-white text-ink-soft hover:bg-paper'
+                      ? 'border-gblue bg-gblue-tint/50 text-ink shadow-2xs'
+                      : 'border-line bg-white text-ink-soft hover:bg-surface'
                   }`}
                 >
                   <div className="text-xs font-semibold">Short</div>
@@ -93,10 +93,10 @@ export default function ExportModal({
           )}
 
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="btn-quiet text-xs">
+            <button type="button" onClick={onClose} className="btn-quiet rounded-full text-xs">
               Cancel
             </button>
-            <button type="submit" className="btn-primary text-xs">
+            <button type="submit" className="btn-primary rounded-full text-xs">
               <FileDown size={14} /> Download .{extension}
             </button>
           </div>

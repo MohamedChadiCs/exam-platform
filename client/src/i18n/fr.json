@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "Plateforme d'examens",
-    "tagline": "Des examens organisés et sécurisés."
+    "name": "UniEval",
+    "tagline": "Évaluations modernes, simples et sécurisées."
   },
   "common": {
     "email": "E-mail",

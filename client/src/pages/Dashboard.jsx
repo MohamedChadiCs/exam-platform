@@ -35,10 +35,13 @@ export default function Dashboard() {
   return (
     <div className="space-y-8">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-white via-white to-mark-tint/30 p-6 sm:p-8 shadow-sm">
+      <div className="relative overflow-hidden rounded-3xl border border-line bg-white p-6 sm:p-8 shadow-xs hover:shadow-google transition-all">
+        {/* Google 4-color strip */}
+        <div className="google-quad-bar absolute top-0 left-0 right-0" />
+
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-mark-tint px-3 py-1 text-xs font-semibold text-mark">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 rounded-full bg-gblue-tint px-3 py-1 text-xs font-semibold text-gblue">
               <Sparkles size={13} />
               <span>{t(`roles.${user.role}`)}</span>
             </div>
@@ -48,6 +51,10 @@ export default function Dashboard() {
             <p className="text-sm text-ink-soft max-w-xl">
               {t(`dashboard.subtitle${user.role}`)}
             </p>
+          </div>
+
+          <div className="hidden sm:block">
+            <img src="/logo-emblem.png" alt="UniEval" className="h-16 w-16 object-contain opacity-90" />
           </div>
         </div>
       </div>

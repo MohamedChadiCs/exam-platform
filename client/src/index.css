@@ -9,160 +9,122 @@
 
 @layer base {
   body {
-    @apply bg-paper font-sans text-ink antialiased selection:bg-gold-tint selection:text-oxford;
+    @apply bg-surface font-sans text-ink antialiased selection:bg-gblue-tint selection:text-gblue;
   }
   :focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-oxford;
+    @apply outline outline-2 outline-offset-2 outline-gblue;
   }
-  h1, h2, h3, .academic-title {
-    @apply font-serif tracking-tight text-ink;
+  h1, h2, h3 {
+    @apply font-sans tracking-tight text-ink;
   }
 }
 
 @layer components {
   /* ============================================================
-     Academic Editorial / Oxford Journal Design System
+     Google Material You / Google Workspace Design System
      ============================================================ */
 
-  /* Academic Examination Sheet (Heavy cotton parchment) */
-  .academic-sheet {
-    @apply relative mx-auto bg-parchment border border-parchment-border/80 shadow-sheet rounded-sm;
-    background-image: radial-gradient(#dcd4c2 0.75px, transparent 0.75px);
-    background-size: 24px 24px;
-    background-color: #F9F7F1;
+  /* Google Form / Paper Container */
+  .academic-sheet, .google-sheet {
+    @apply relative mx-auto bg-white border border-line shadow-xs rounded-2xl transition-shadow duration-200;
   }
 
-  /* Oxford Double Rule Header/Divider */
-  .oxford-rule {
-    position: relative;
-    border-top: 2px solid #002147;
-    border-bottom: 1px solid #002147;
-    height: 5px;
-    margin: 1.25rem 0;
-  }
-  .oxford-rule-gold {
-    position: relative;
-    border-top: 2px solid #B89047;
-    border-bottom: 1px solid #B89047;
-    height: 5px;
-    margin: 1.25rem 0;
-  }
-  .oxford-rule-crimson {
-    position: relative;
-    border-top: 2px solid #8A1C24;
-    border-bottom: 1px solid #8A1C24;
-    height: 5px;
-    margin: 1.25rem 0;
+  /* Google Colored Accent Line (Signature 4-Color bar) */
+  .google-quad-bar {
+    height: 4px;
+    width: 100%;
+    background: linear-gradient(
+      90deg,
+      #4285F4 0%, #4285F4 25%,
+      #EA4335 25%, #EA4335 50%,
+      #FBBC05 50%, #FBBC05 75%,
+      #34A853 75%, #34A853 100%
+    );
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
   }
 
-  /* Classical Oxford Seal Badge */
-  .oxford-seal {
-    @apply inline-flex items-center justify-center rounded-full border-2 border-gold/70 bg-parchment-light
-           p-1.5 text-oxford shadow-seal;
+  .oxford-rule, .oxford-rule-gold, .oxford-rule-crimson {
+    @apply google-quad-bar my-4;
   }
 
-  /* Proctorial Lectern Cockpit Top Bar */
-  .lectern-dock {
-    @apply sticky top-0 z-40 border-b border-parchment-border bg-parchment/95 backdrop-blur-md shadow-parchment;
+  /* Google Header / Navigation Dock */
+  .lectern-dock, .google-dock {
+    @apply sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-md shadow-2xs;
   }
 
-  /* Academic Cards & Surfaces */
-  .card, .academic-card {
-    @apply rounded-md border border-parchment-border/90 bg-parchment-light p-5 sm:p-6 shadow-academic transition-all duration-200;
+  /* Google Cards & Clean Surfaces */
+  .card, .academic-card, .glass-card {
+    @apply rounded-2xl border border-line bg-white p-5 sm:p-6 shadow-xs hover:shadow-google transition-all duration-200 ease-google;
   }
   .card-interactive, .academic-card-interactive {
-    @apply academic-card hover:border-oxford/40 hover:shadow-parchment hover:-translate-y-0.5;
+    @apply card hover:border-gblue/40 hover:-translate-y-0.5 hover:shadow-google-hover;
   }
 
-  /* Academic Letter Option Stamp [ A ], [ B ] */
+  /* Google Option Chip & Choice Stamp */
   .option-seal {
-    @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-ink/20
-           bg-white font-serif text-xs font-bold text-ink-soft transition-all duration-150;
+    @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line
+           bg-white font-sans text-xs font-semibold text-ink-soft transition-all duration-150;
   }
   .option-seal-selected {
-    @apply border-oxford bg-oxford text-gold font-bold shadow-xs;
+    @apply border-gblue bg-gblue text-white font-bold shadow-xs scale-105;
   }
 
-  /* Academic Small-Caps Pill */
-  .academic-pill {
-    @apply inline-flex items-center gap-1.5 rounded-sm border border-parchment-border/80 bg-parchment-dark/60
-           px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-ink-soft;
+  /* Google Pill Chip */
+  .academic-pill, .glass-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface
+           px-3 py-1 text-xs font-medium text-ink-soft hover:bg-slate-100 transition-colors;
   }
 
-  /* Form Inputs with Editorial Precision */
+  /* Google Form Inputs */
   .input, .glass-input {
-    @apply w-full rounded-md border border-parchment-border bg-white px-3.5 py-2.5 text-sm text-ink shadow-xs
-           placeholder:text-ink-faint transition-all duration-150
-           focus:border-oxford focus:bg-white focus:outline-none focus:ring-2 focus:ring-oxford/15;
+    @apply w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink shadow-2xs
+           placeholder:text-ink-faint transition-all duration-200 ease-google
+           focus:border-gblue focus:bg-white focus:outline-none focus:ring-2 focus:ring-gblue/20;
   }
   .select {
-    @apply rounded-md border border-parchment-border bg-white px-3.5 py-2.5 text-sm text-ink shadow-xs
-           transition-all duration-150 focus:border-oxford focus:outline-none focus:ring-2 focus:ring-oxford/15;
+    @apply rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink shadow-2xs
+           transition-all duration-200 ease-google focus:border-gblue focus:outline-none focus:ring-2 focus:ring-gblue/20;
   }
 
-  /* Oxford Editorial Buttons */
+  /* Google Buttons */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium
-           shadow-xs transition-all duration-150 active:scale-[0.98]
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium
+           shadow-xs transition-all duration-200 ease-google active:scale-[0.98]
            disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
   }
   .btn-primary {
-    @apply btn bg-oxford text-parchment hover:bg-oxford-light border border-oxford-dark/30 hover:border-gold/40 shadow-xs;
+    @apply btn bg-gblue text-white hover:bg-gblue-hover hover:shadow-google active:bg-gblue-dark;
   }
   .btn-quiet {
-    @apply btn border border-parchment-border bg-parchment-light text-ink hover:bg-parchment-dark/70 hover:border-ink/30;
+    @apply btn border border-line bg-white text-ink-soft hover:bg-surface hover:text-ink hover:border-slate-300;
   }
   .btn-academic {
-    @apply btn border border-oxford/40 bg-parchment text-oxford font-serif hover:bg-oxford hover:text-parchment;
+    @apply btn bg-gblue-tint text-gblue hover:bg-gblue/15 font-semibold;
   }
   .btn-danger {
-    @apply btn bg-crimson text-white hover:bg-crimson-dark hover:shadow-xs;
+    @apply btn bg-gred text-white hover:bg-gred-dark hover:shadow-google;
   }
   .btn-sm {
-    @apply !px-3 !py-1.5 text-xs;
+    @apply !px-3.5 !py-1.5 text-xs;
   }
 
-  /* Compatibility & Translucent Surfaces with Parchment Tone */
+  /* Translucent & Glass compatibility */
   .glass, .glass-panel {
-    @apply bg-parchment-light/90 border border-parchment-border/80 shadow-parchment backdrop-blur-md;
-  }
-  .glass-card {
-    @apply rounded-md bg-parchment-light/95 border border-parchment-border/80 p-5 sm:p-6 shadow-parchment
-           hover:border-oxford/40 transition-all duration-200;
-  }
-  .glass-pill {
-    @apply academic-pill;
+    @apply bg-white/95 border border-line shadow-xs backdrop-blur-md;
   }
   .glass-dock {
     @apply lectern-dock;
   }
   .glass-dark {
-    @apply bg-oxford-dark/95 border border-gold/20 text-parchment shadow-2xl;
+    @apply bg-slate-900 border border-slate-800 text-white shadow-2xl;
   }
-
-  /* Status Badges */
-  .badge {
-    @apply inline-flex items-center gap-1.5 rounded-sm px-2.5 py-0.5 text-xs font-medium tracking-wide border;
-  }
-
-  /* Cohesive Scholarly Tables */
-  .table-container {
-    @apply overflow-hidden rounded-md border border-parchment-border bg-white shadow-academic;
-  }
-  .table-header-cell {
-    @apply border-b border-parchment-border bg-parchment-dark/50 px-4 py-3 text-start font-serif text-xs font-semibold uppercase tracking-wider text-ink-soft;
-  }
-  .table-row {
-    @apply transition-colors hover:bg-parchment/60;
-  }
-  .table-cell {
-    @apply px-4 py-3.5 text-sm text-ink;
+  .oxford-seal {
+    @apply inline-flex items-center justify-center rounded-full bg-gblue-tint p-2 text-gblue;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
-  }
+/* Fluid Google Transitions */
+.transition-google {
+  transition: all 200ms cubic-bezier(0.2, 0, 0, 1);
 }

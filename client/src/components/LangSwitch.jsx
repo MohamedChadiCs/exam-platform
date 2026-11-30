@@ -12,7 +12,7 @@ export default function LangSwitch({ className = '' }) {
         value={i18n.language}
         onChange={(e) => i18n.changeLanguage(e.target.value)}
         aria-label={t('common.language')}
-        className="rounded-lg border border-line bg-white/90 py-1.5 pe-3 ps-2 text-xs font-medium text-ink shadow-sm transition-colors hover:border-mark/40 focus:border-mark focus:outline-none focus:ring-2 focus:ring-mark/20 cursor-pointer"
+        className="rounded-full border border-line bg-white py-1.5 pe-3 ps-2.5 text-xs font-medium text-ink shadow-2xs transition-colors hover:bg-surface-alt focus:border-gblue focus:outline-none focus:ring-2 focus:ring-gblue/20 cursor-pointer"
       >
         {Object.entries(LANGS).map(([k, v]) => (
           <option key={k} value={k}>

@@ -591,30 +591,33 @@ export default function ExamPaperEditor() {
   const selectedCourse = courses.find((c) => c.id === exam.courseId);
 
   return (
-    <div className="-mx-6 -my-8 min-h-screen bg-slate-100/80 pb-16 pt-4">
+    <div className="-mx-6 -my-8 min-h-screen bg-surface pb-16 pt-4 font-sans selection:bg-gblue-tint selection:text-gblue">
       {/* Top Floating Control Bar */}
-      <div className="sticky top-0 z-30 mb-6 border-b border-line bg-white/95 px-6 py-3.5 backdrop-blur-md shadow-sm">
+      <div className="sticky top-0 z-30 mb-6 border-b border-line bg-white/95 px-6 py-3.5 backdrop-blur-md shadow-2xs">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link to="/app/exams" className="btn-quiet text-xs py-1.5 px-2.5">
+            <Link to="/app/exams" className="btn-quiet rounded-full text-xs py-1.5 px-3">
               <ArrowLeft size={14} /> Back
             </Link>
             <div className="h-4 w-px bg-line" />
-            <div>
-              <span className="text-xs font-semibold text-mark">Exam Paper Creator</span>
-              <div className="text-xs text-ink-soft">
-                {questions.length} questions • Total: <span className="font-bold text-ink">{computedTotalPoints} pts</span>
+            <div className="flex items-center gap-2">
+              <img src="/logo-emblem.png" alt="UniEval" className="h-6 w-6 object-contain" />
+              <div>
+                <span className="text-xs font-bold text-gblue">UniEval Paper Creator</span>
+                <div className="text-xs text-ink-soft">
+                  {questions.length} questions • Total: <span className="font-bold text-ink">{computedTotalPoints} pts</span>
+                </div>
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             {/* View Mode Toggle: 1 Paper vs 2 Papers */}
-            <div className="flex items-center rounded-md border border-line bg-paper/60 p-0.5">
+            <div className="flex items-center rounded-full border border-line bg-surface p-0.5">
               <button
                 type="button"
                 onClick={() => setPaperViewMode('single')}
-                className={`flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-all ${
                   paperViewMode === 'single'
                     ? 'bg-white shadow-xs text-ink font-semibold'
                     : 'text-ink-soft hover:text-ink'
@@ -622,12 +625,12 @@ export default function ExamPaperEditor() {
                 title="Single continuous paper sheet"
               >
                 <FileText size={13} />
-                <span>1 Paper</span>
+                <span>1 Sheet</span>
               </button>
               <button
                 type="button"
                 onClick={() => setPaperViewMode('double')}
-                className={`flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-all ${
                   paperViewMode === 'double'
                     ? 'bg-white shadow-xs text-ink font-semibold'
                     : 'text-ink-soft hover:text-ink'
@@ -635,14 +638,14 @@ export default function ExamPaperEditor() {
                 title="Two papers side-by-side view"
               >
                 <BookOpen size={13} />
-                <span>2 Papers</span>
+                <span>2 Sheets</span>
               </button>
             </div>
 
             <button
               type="button"
               onClick={() => setShowExportModal(true)}
-              className="btn-quiet text-xs py-1.5 px-3"
+              className="btn-quiet rounded-full text-xs py-1.5 px-3"
               title="Export exam paper as PDF"
             >
               <FileDown size={14} /> Export PDF
@@ -650,7 +653,7 @@ export default function ExamPaperEditor() {
 
             <button
               onClick={() => setShowSettings(!showSettings)}
-              className="btn-quiet text-xs py-1.5 px-3"
+              className="btn-quiet rounded-full text-xs py-1.5 px-3"
             >
               <Settings size={14} /> Schedule & Rules
             </button>
@@ -658,7 +661,7 @@ export default function ExamPaperEditor() {
             <button
               disabled={saving}
               onClick={() => handleSave(false)}
-              className="btn-quiet text-xs py-1.5 px-3 font-medium"
+              className="btn-quiet rounded-full text-xs py-1.5 px-3.5 font-medium"
             >
               <Save size={14} /> {saving ? 'Saving…' : 'Save Draft'}
             </button>
@@ -666,7 +669,7 @@ export default function ExamPaperEditor() {
             <button
               disabled={saving}
               onClick={() => handleSave(true)}
-              className="btn-primary text-xs py-1.5 px-3 font-medium shadow-sm"
+              className="btn-primary rounded-full text-xs py-1.5 px-4 font-semibold shadow-xs"
             >
               <Send size={14} /> Publish Exam
             </button>
@@ -675,7 +678,7 @@ export default function ExamPaperEditor() {
               <button
                 type="button"
                 onClick={handleArchiveExam}
-                className="btn-quiet text-xs py-1.5 px-3 text-ink-soft hover:text-crimson"
+                className="btn-quiet rounded-full text-xs py-1.5 px-3 text-gred hover:bg-gred-tint hover:border-gred/30"
                 title={t('exams.archive', 'Archive Exam')}
               >
                 <Archive size={14} /> {t('exams.archive', 'Archive')}
@@ -1582,17 +1585,23 @@ export default function ExamPaperEditor() {
         // Academic Header Banner component
         function renderAcademicHeader() {
           return (
-            <div className="border-b border-slate-900 pb-3 text-center">
-              <div className="text-[11px] font-bold uppercase tracking-widest text-slate-500">
+            <div className="border-b border-line pb-4 text-center">
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <img src="/logo-emblem.png" alt="UniEval" className="h-8 w-8 object-contain" />
+                <span className="font-sans text-lg font-bold tracking-tight text-ink flex items-center gap-1">
+                  <span className="text-gblue">Uni</span><span className="text-gred">E</span><span className="text-gyellow">v</span><span className="text-ggreen">al</span>
+                </span>
+              </div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">
                 Department of {selectedCourse?.department_name || 'Academic Studies'}
               </div>
-              <div className="mt-1 flex flex-col items-center justify-center gap-1">
+              <div className="mt-2 flex flex-col items-center justify-center gap-1.5">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] font-semibold uppercase text-slate-500">Course:</span>
+                  <span className="text-[11px] font-semibold uppercase text-ink-faint">Course:</span>
                   <select
                     value={exam.courseId}
                     onChange={(e) => setExam({ ...exam, courseId: e.target.value })}
-                    className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs font-bold text-slate-800"
+                    className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink"
                   >
                     {courses.map((c) => (
                       <option key={c.id} value={c.id}>{c.code} — {c.name}</option>
@@ -1605,22 +1614,25 @@ export default function ExamPaperEditor() {
                   value={exam.title}
                   onChange={(e) => setExam({ ...exam, title: e.target.value })}
                   placeholder="Examination Title..."
-                  className="w-full text-center text-xl sm:text-2xl font-black uppercase tracking-tight text-slate-900 hover:bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-mark rounded px-2 py-0.5 font-serif"
+                  className="w-full text-center text-xl sm:text-2xl font-bold tracking-tight text-ink hover:bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gblue/20 rounded-xl px-3 py-1 font-sans transition-all"
                 />
               </div>
 
+              {/* Google 4-Color Accent Strip */}
+              <div className="google-quad-bar my-3 rounded-full" />
+
               {/* Exam Meta Strip on Paper */}
-              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-4 border-t border-slate-200 pt-2 text-[11px] text-slate-600">
-                <div className="flex items-center gap-1">
-                  <Clock size={12} className="text-slate-500" />
-                  <span>Duration: <strong>{exam.durationMinutes} min</strong></span>
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-4 text-xs text-ink-soft">
+                <div className="academic-pill">
+                  <Clock size={12} className="text-gblue" />
+                  <span>Duration: <strong className="text-ink">{exam.durationMinutes} min</strong></span>
                 </div>
-                <div className="flex items-center gap-1">
-                  <Award size={12} className="text-slate-500" />
-                  <span>Total Score: <strong>{computedTotalPoints} Points</strong></span>
+                <div className="academic-pill">
+                  <Award size={12} className="text-gblue" />
+                  <span>Total Score: <strong className="text-ink">{computedTotalPoints} Points</strong></span>
                 </div>
-                <div>
-                  <span>Pass: <strong>{exam.passingScore} Pts</strong></span>
+                <div className="academic-pill">
+                  <span>Pass: <strong className="text-ink">{exam.passingScore} Pts</strong></span>
                 </div>
               </div>
             </div>
@@ -1660,11 +1672,11 @@ export default function ExamPaperEditor() {
                   {renderAcademicHeader()}
                   {renderInstructions()}
 
-                  <div className="divide-y divide-parchment-border/80">
+                  <div className="divide-y divide-line">
                     {sheet1Questions.map((q, subIdx) => renderQuestionItem(q, subIdx))}
                   </div>
 
-                  <div className="mt-5 border-t border-parchment-border pt-2 flex items-center justify-between text-[11px] text-ink-faint font-serif italic">
+                  <div className="mt-5 border-t border-line pt-2 flex items-center justify-between text-[11px] text-ink-faint">
                     <span>Sheet 1 of 2</span>
                     <span>(Continued on Sheet 2 →)</span>
                   </div>
@@ -1673,37 +1685,37 @@ export default function ExamPaperEditor() {
                 {/* SHEET 2 */}
                 <div className="academic-sheet p-6 sm:p-9">
                   {/* Sheet 2 Continuation Header */}
-                  <div className="border-b border-oxford pb-2.5 text-center">
-                    <div className="font-cinzel text-[10px] font-bold uppercase tracking-widest text-oxford">
+                  <div className="border-b border-gblue/30 pb-2.5 text-center">
+                    <div className="text-[11px] font-semibold uppercase tracking-widest text-gblue">
                       Department of {selectedCourse?.department_name || 'Academic Studies'}
                     </div>
-                    <div className="mt-0.5 text-base font-bold uppercase tracking-tight text-oxford font-serif">
-                      {exam.title || 'Examination'} — Continuation Sheet
+                    <div className="mt-0.5 text-base font-semibold tracking-tight text-ink">
+                      {exam.title || 'Assessment'} — Continuation Sheet
                     </div>
-                    <div className="mt-0.5 text-[11px] text-ink-soft font-serif">
+                    <div className="mt-0.5 text-[11px] text-ink-soft">
                       Course: <strong>{selectedCourse?.code || 'Course'}</strong> • Sheet 2 of 2
                     </div>
                   </div>
 
-                  <div className="divide-y divide-parchment-border/80 mt-2">
+                  <div className="divide-y divide-line mt-2">
                     {sheet2Questions.length > 0 ? (
                       sheet2Questions.map((q, subIdx) => renderQuestionItem(q, splitIdx + subIdx))
                     ) : (
-                      <div className="py-8 text-center text-xs text-ink-faint italic font-serif">
-                        Sheet 2 will hold the remaining exercises as you add more questions.
+                      <div className="py-8 text-center text-xs text-ink-faint">
+                        Sheet 2 will hold the remaining questions as you add more.
                       </div>
                     )}
                   </div>
 
                   {renderAddQuestionBar()}
 
-                  <div className="mt-5 border-t border-parchment-border pt-3 text-center">
-                    <div className="font-cinzel text-[11px] font-bold uppercase tracking-widest text-ink-faint">
-                      — END OF EXAMINATION PAPER —
+                  <div className="mt-5 border-t border-line pt-3 text-center">
+                    <div className="text-[11px] font-semibold uppercase tracking-widest text-ink-faint">
+                      — END OF ASSESSMENT PAPER —
                     </div>
-                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-ink-faint font-serif italic">
+                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-ink-faint">
                       <span>Sheet 2 of 2</span>
-                      <span>Total Exercises: {questions.length}</span>
+                      <span>Total Questions: {questions.length}</span>
                     </div>
                   </div>
                 </div>
@@ -1722,19 +1734,19 @@ export default function ExamPaperEditor() {
               {renderAcademicHeader()}
               {renderInstructions()}
 
-              <div className="divide-y divide-parchment-border/80">
+              <div className="divide-y divide-line">
                 {questions.map((q, idx) => renderQuestionItem(q, idx))}
               </div>
 
               {renderAddQuestionBar()}
 
-              <div className="mt-6 border-t border-parchment-border pt-3 text-center">
-                <div className="font-cinzel text-[11px] font-bold uppercase tracking-widest text-ink-faint">
-                  — END OF EXAMINATION PAPER —
+              <div className="mt-6 border-t border-line pt-3 text-center">
+                <div className="text-[11px] font-semibold uppercase tracking-widest text-ink-faint">
+                  — END OF ASSESSMENT PAPER —
                 </div>
-                <div className="mt-2 flex items-center justify-between text-[11px] text-ink-faint font-serif italic">
+                <div className="mt-2 flex items-center justify-between text-[11px] text-ink-faint">
                   <span>Page 1 of 1</span>
-                  <span>Total Exercises: {questions.length}</span>
+                  <span>Total Questions: {questions.length}</span>
                 </div>
               </div>
             </div>

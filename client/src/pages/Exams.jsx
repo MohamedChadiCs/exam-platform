@@ -320,22 +320,22 @@ export default function Exams() {
       )}
 
       {/* Filters Toolbar */}
-      <div className="mt-6 flex flex-col gap-3 rounded-xl border border-line bg-white p-4 shadow-sm">
+      <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-xs">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-3 top-3 text-ink-soft" />
+            <Search size={16} className="absolute left-3.5 top-3 text-ink-soft" />
             <input
               type="text"
               placeholder={t('exams.searchPlaceholder', 'Search exams by title, course code or name...')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="input w-full pl-9 pr-9 text-sm"
+              className="input w-full pl-10 pr-10 text-sm rounded-full"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="absolute right-3 top-3 text-ink-soft hover:text-ink"
+                className="absolute right-3.5 top-3 text-ink-soft hover:text-ink"
                 title={t('common.clear', 'Clear')}
               >
                 <X size={15} />
@@ -347,7 +347,7 @@ export default function Exams() {
             <select
               value={courseFilter}
               onChange={(e) => setCourseFilter(e.target.value)}
-              className="input text-sm sm:w-56"
+              className="input text-sm sm:w-56 rounded-full"
             >
               <option value="">{t('exams.allCourses', 'All Courses')}</option>
               {courses.map((c) => (
@@ -432,18 +432,18 @@ export default function Exams() {
         ) : (
           <div className="space-y-4">
             {filteredExams.map((ex) => (
-              <div key={ex.id} className="rounded-lg border border-line bg-white p-5 shadow-sm">
+              <div key={ex.id} className="rounded-2xl border border-line bg-white p-5 sm:p-6 shadow-xs hover:shadow-google transition-all">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-ink text-lg">{ex.title}</span>
-                      <span className="rounded bg-paper px-2 py-0.5 text-xs font-medium text-ink-soft">
+                      <span className="font-bold text-ink text-lg">{ex.title}</span>
+                      <span className="rounded-full bg-surface border border-line px-2.5 py-0.5 text-xs font-semibold text-ink-soft">
                         {ex.course_code} - {ex.course_name}
                       </span>
-                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                        ex.status === 'PUBLISHED' ? 'bg-ok-tint text-ok' :
-                        ex.status === 'DRAFT' ? 'bg-paper text-ink-soft' :
-                        ex.status === 'ARCHIVED' ? 'bg-slate-100 text-slate-600' : 'bg-pen-tint text-pen'
+                      <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${
+                        ex.status === 'PUBLISHED' ? 'bg-ggreen-tint text-ggreen' :
+                        ex.status === 'DRAFT' ? 'bg-gblue-tint text-gblue' :
+                        ex.status === 'ARCHIVED' ? 'bg-gyellow-tint text-gyellow' : 'bg-gred-tint text-gred'
                       }`}>
                         {ex.status}
                       </span>

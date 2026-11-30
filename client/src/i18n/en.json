@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "Exam Platform",
-    "tagline": "Examinations, organised and secure."
+    "name": "UniEval",
+    "tagline": "Modern Assessment, Simple & Secure."
   },
   "common": {
     "email": "Email",

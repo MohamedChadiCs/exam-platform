@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LayoutDashboard, Users, Building, HelpCircle, FileText, KeyRound, Play, Award, LogOut, BookOpen, GraduationCap } from 'lucide-react';
+import { LayoutDashboard, Users, Building, HelpCircle, FileText, KeyRound, Play, Award, LogOut, BookOpen } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
 import LangSwitch from '../components/LangSwitch';
 
@@ -29,29 +29,27 @@ export default function AppShell() {
   ];
 
   const link = ({ isActive }) =>
-    `group flex items-center gap-3 rounded-xs px-3.5 py-2.5 text-xs font-serif transition-all duration-150 ${
+    `group flex items-center gap-3.5 rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-200 ease-google ${
       isActive
-        ? 'bg-oxford text-parchment font-semibold border-l-2 border-gold shadow-xs'
-        : 'text-ink-soft hover:bg-parchment-dark/60 hover:text-oxford'
+        ? 'bg-gblue-tint text-gblue font-semibold shadow-2xs'
+        : 'text-ink-soft hover:bg-slate-100/90 hover:text-ink'
     }`;
 
   const initials = `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() || 'U';
 
   return (
-    <div className="relative min-h-screen bg-paper md:grid md:grid-cols-[16.5rem_1fr] selection:bg-gold-tint selection:text-oxford">
-      {/* Side Navbar: Oxford Faculty & Collegiate Portal */}
-      <aside className="relative z-20 border-b border-parchment-border bg-parchment md:sticky md:top-0 md:flex md:h-screen md:flex-col md:border-b-0 md:border-e md:border-parchment-border shadow-xs">
-        {/* Crest & Title Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-parchment-border/80 bg-parchment-light">
+    <div className="relative min-h-screen bg-surface md:grid md:grid-cols-[16.5rem_1fr] selection:bg-gblue-tint selection:text-gblue">
+      {/* Side Navbar: Google Workspace Navigation Drawer */}
+      <aside className="relative z-20 border-b border-line bg-white md:sticky md:top-0 md:flex md:h-screen md:flex-col md:border-b-0 md:border-e md:border-line">
+        {/* Brand Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-line/60">
           <div className="flex items-center gap-3">
-            <div className="oxford-seal">
-              <GraduationCap size={20} className="text-oxford" />
-            </div>
-            <div>
-              <span className="block font-serif text-sm font-black tracking-tight text-oxford">
-                {t('app.name')}
+            <img src="/logo-emblem.png" alt="UniEval" className="h-8 w-8 object-contain" />
+            <div className="flex flex-col">
+              <span className="font-sans text-base font-bold tracking-tight text-ink flex items-center gap-1">
+                <span className="text-gblue">Uni</span><span className="text-gred">E</span><span className="text-gyellow">v</span><span className="text-ggreen">al</span>
               </span>
-              <span className="inline-flex items-center rounded-xs bg-parchment-dark/70 border border-parchment-border px-2 py-0.2 font-cinzel text-[9.5px] font-bold uppercase tracking-wider text-oxford">
+              <span className="inline-flex w-fit items-center rounded-full bg-gblue-tint px-2 py-0.5 text-[10px] font-semibold text-gblue">
                 {t(`roles.${user.role}`)}
               </span>
             </div>
@@ -60,51 +58,56 @@ export default function AppShell() {
 
         {/* Navigation Items */}
         <nav className="flex gap-1.5 overflow-x-auto px-3 py-3 md:flex-1 md:flex-col md:space-y-1 md:overflow-y-auto md:py-4" aria-label="Main Navigation">
-          <div className="hidden px-3 pt-1 pb-1 font-cinzel text-[10px] font-bold uppercase tracking-[0.2em] text-ink-faint md:block">
-            Collegiate Menu
+          <div className="hidden px-4 pt-1 pb-1 text-[11px] font-semibold uppercase tracking-wider text-ink-faint md:block">
+            Menu
           </div>
           {nav.map(({ to, end, icon: Icon, label }) => (
             <NavLink key={to} to={to} end={end} className={link}>
-              <Icon size={16} aria-hidden="true" className="shrink-0 transition-transform duration-150 group-hover:scale-105" />
+              <Icon size={18} aria-hidden="true" className="shrink-0 transition-transform duration-200 group-hover:scale-105" />
               <span className="truncate">{label}</span>
             </NavLink>
           ))}
         </nav>
 
         {/* User Info & Footer */}
-        <div className="hidden space-y-3 border-t border-parchment-border p-4 bg-parchment-light md:block">
+        <div className="hidden space-y-3 border-t border-line/70 p-4 md:block">
           <div className="flex items-center justify-between">
             <LangSwitch />
           </div>
-          <div className="flex items-center gap-3 rounded-xs border border-parchment-border bg-white p-2.5 shadow-2xs">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xs bg-oxford font-serif text-xs font-bold text-gold border border-gold/40">
+          <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-2.5 shadow-2xs">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gblue font-sans text-xs font-bold text-white shadow-xs">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="truncate font-serif text-xs font-bold text-oxford">{user.firstName} {user.lastName}</div>
-              <div className="truncate text-[10.5px] text-ink-soft font-mono" title={user.email}>{user.email}</div>
+              <div className="truncate font-sans text-xs font-bold text-ink">{user.firstName} {user.lastName}</div>
+              <div className="truncate text-[11px] text-ink-soft font-mono" title={user.email}>{user.email}</div>
             </div>
           </div>
-          <button onClick={logout} className="btn-quiet w-full justify-start text-xs text-crimson rounded-xs hover:border-crimson/40 hover:bg-crimson-tint/50 transition-colors font-serif">
-            <LogOut size={14} aria-hidden="true" />
+          <button
+            onClick={logout}
+            className="btn-quiet w-full justify-start text-xs text-gred hover:bg-gred-tint hover:border-gred/30 transition-colors"
+          >
+            <LogOut size={15} aria-hidden="true" />
             {t('common.logout')}
           </button>
         </div>
       </aside>
 
       {/* Main Content Area */}
-      <div className="relative z-10 flex min-w-0 flex-col bg-paper">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-parchment-border bg-parchment/95 px-4 py-3 backdrop-blur-md md:hidden shadow-xs">
+      <div className="relative z-10 flex min-w-0 flex-col bg-surface">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-white/95 px-4 py-3 backdrop-blur-md md:hidden shadow-2xs">
           <div className="flex items-center gap-2.5">
-            <div className="oxford-seal">
-              <GraduationCap size={16} className="text-oxford" />
-            </div>
-            <span className="font-serif text-sm font-bold text-oxford">{t('app.name')}</span>
+            <img src="/logo-emblem.png" alt="UniEval" className="h-7 w-7 object-contain" />
+            <span className="font-sans text-sm font-bold tracking-tight text-ink">UniEval</span>
           </div>
           <div className="flex items-center gap-2">
             <LangSwitch />
-            <button onClick={logout} className="btn-quiet p-1.5 text-crimson rounded-xs hover:bg-crimson-tint" title={t('common.logout')}>
-              <LogOut size={15} />
+            <button
+              onClick={logout}
+              className="btn-quiet p-1.5 text-gred hover:bg-gred-tint"
+              title={t('common.logout')}
+            >
+              <LogOut size={16} />
             </button>
           </div>
         </header>
